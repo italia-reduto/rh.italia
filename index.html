@@ -835,9 +835,11 @@ form.addEventListener("submit", async (event) => {
         senhaInput.value = "";
 
         window.location.href = "painel.html";
-    } catch (error) {
-        console.error("Falha de conexão:", error);
-        showMessage("Falha de conexão. Verifique sua internet e tente novamente.");
+    catch (error) {
+    console.error("ERRO REAL DO LOGIN:", error);
+    loginMessage.textContent = error.message || String(error);
+    loginMessage.style.color = "#ff4d4d";
+    }
     } finally {
         loginButton.disabled = false;
         loginButton.textContent = "ENTRAR NO SISTEMA";

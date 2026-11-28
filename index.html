@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -741,8 +740,8 @@ const supabaseClient = window.supabase.createClient(
     SUPABASE_KEY,
     {
         auth: {
-            persistSession: true,
-            autoRefreshToken: true
+            persistSession: false,
+            autoRefreshToken: false
         }
     }
 );
@@ -753,6 +752,7 @@ const senhaInput = document.getElementById("senha");
 const message = document.getElementById("loginMessage");
 const loginButton = document.getElementById("loginButton");
 const togglePassword = document.getElementById("togglePassword");
+const rememberInput = document.getElementById("remember");
 
 passaporteInput.addEventListener("input", () => {
     passaporteInput.value = passaporteInput.value.replace(/\D/g, "");
@@ -767,8 +767,9 @@ togglePassword.addEventListener("click", () => {
     );
 });
 
-function showMessage(text) {
+function showMessage(text, success = false) {
     message.textContent = text;
+    message.style.color = success ? "#31d18b" : "#ff5364";
     message.classList.add("visible");
 }
 
@@ -798,60 +799,44 @@ form.addEventListener("submit", async (event) => {
     loginButton.textContent = "VERIFICANDO ACESSO...";
 
     try {
-        const response = await fetch(
-            `${SUPABASE_URL}/functions/v1/login-membro-v2`,
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "apikey": SUPABASE_KEY,
-                    "Authorization": `Bearer ${SUPABASE_KEY}`
-                },
-                body: JSON.stringify({ passaporte, senha })
-            }
-        );
-
-        const result = await response.json();
-
-        if (!response.ok) {
-            if (response.status === 429 && result.bloqueado_ate) {
-                const until = new Date(result.bloqueado_ate);
-                showMessage(
-                    `Acesso bloqueado temporariamente. Tente novamente após ${until.toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"})}.`
-                );
-            } else if (result.tentativas_restantes !== undefined) {
-                showMessage(
-                    `${result.error || "Passaporte ou senha incorretos."} Restam ${result.tentativas_restantes} tentativa(s).`
-                );
-            } else {
-                showMessage(result.error || "Não foi possível realizar o acesso.");
-            }
-            return;
-        }
-
-        if (!result.success || !result.session) {
-            showMessage("Não foi possível validar sua sessão.");
-            return;
-        }
-
-        const { error } = await supabaseClient.auth.setSession({
-            access_token: result.session.access_token,
-            refresh_token: result.session.refresh_token
+        const { data, error } = await supabaseClient.rpc("login_membro", {
+            p_passaporte: passaporte,
+            p_senha: senha
         });
 
         if (error) {
-            showMessage("Erro ao iniciar sua sessão. Tente novamente.");
+            console.error("Erro no login:", error);
+            showMessage("Não foi possível validar o acesso. Tente novamente.");
             return;
         }
 
-        showMessage(`Acesso autorizado. Bem-vindo, ${result.membro.nome}!`);
-        message.style.color = "#31d18b";
+        if (!data || data.sucesso !== true || !data.membro) {
+            showMessage(data?.mensagem || "Passaporte ou senha incorretos.");
+            return;
+        }
+
+        const membro = data.membro;
+        const sessao = {
+            autenticado: true,
+            membro,
+            iniciadoEm: new Date().toISOString()
+        };
+
+        // Mantém conectado neste navegador ou somente nesta aba, conforme a opção.
+        if (rememberInput.checked) {
+            localStorage.setItem("rh_italia_sessao", JSON.stringify(sessao));
+            sessionStorage.removeItem("rh_italia_sessao");
+        } else {
+            sessionStorage.setItem("rh_italia_sessao", JSON.stringify(sessao));
+            localStorage.removeItem("rh_italia_sessao");
+        }
+
+        showMessage(`Acesso autorizado. Bem-vindo, ${membro.nome}!`, true);
         senhaInput.value = "";
 
-        // O redirecionamento para painel.html será ativado
-        // quando o painel administrativo estiver pronto.
-
+        window.location.href = "painel.html";
     } catch (error) {
+        console.error("Falha de conexão:", error);
         showMessage("Falha de conexão. Verifique sua internet e tente novamente.");
     } finally {
         loginButton.disabled = false;
@@ -866,4 +851,5 @@ document.getElementById("forgotPassword").addEventListener("click", (event) => {
 </script>
 
 </body>
-</html>
+    </html>
+

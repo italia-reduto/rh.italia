@@ -731,20 +731,10 @@ footer {
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+        
 <script>
 const SUPABASE_URL = "https://zrzmgnjaoqylsrorxslz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_uo3iru5qFTLnd1oYNyARRg_k9FTyipa";
-
-const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY,
-    {
-        auth: {
-            persistSession: false,
-            autoRefreshToken: false
-        }
-    }
-);
 
 const form = document.getElementById("loginForm");
 const passaporteInput = document.getElementById("passaporte");
@@ -758,9 +748,11 @@ passaporteInput.addEventListener("input", () => {
     passaporteInput.value = passaporteInput.value.replace(/\D/g, "");
 });
 
+// BOTÃO MOSTRAR/OCULTAR SENHA
 togglePassword.addEventListener("click", () => {
     const showing = senhaInput.type === "text";
     senhaInput.type = showing ? "password" : "text";
+
     togglePassword.setAttribute(
         "aria-label",
         showing ? "Mostrar senha" : "Ocultar senha"
@@ -778,6 +770,7 @@ function hideMessage() {
     message.classList.remove("visible");
 }
 
+// LOGIN
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
     hideMessage();
@@ -799,14 +792,29 @@ form.addEventListener("submit", async (event) => {
     loginButton.textContent = "VERIFICANDO ACESSO...";
 
     try {
+        if (!window.supabase) {
+            throw new Error("Biblioteca do Supabase não carregou. Verifique sua conexão.");
+        }
+
+        const supabaseClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY,
+            {
+                auth: {
+                    persistSession: false,
+                    autoRefreshToken: false
+                }
+            }
+        );
+
         const { data, error } = await supabaseClient.rpc("login_membro", {
             p_passaporte: passaporte,
             p_senha: senha
         });
 
         if (error) {
-            console.error("Erro no login:", error);
-            showMessage("Não foi possível validar o acesso. Tente novamente.");
+            console.error("Erro no Supabase:", error);
+            showMessage("Erro: " + error.message);
             return;
         }
 
@@ -815,14 +823,12 @@ form.addEventListener("submit", async (event) => {
             return;
         }
 
-        const membro = data.membro;
         const sessao = {
             autenticado: true,
-            membro,
+            membro: data.membro,
             iniciadoEm: new Date().toISOString()
         };
 
-        // Mantém conectado neste navegador ou somente nesta aba, conforme a opção.
         if (rememberInput.checked) {
             localStorage.setItem("rh_italia_sessao", JSON.stringify(sessao));
             sessionStorage.removeItem("rh_italia_sessao");
@@ -831,26 +837,27 @@ form.addEventListener("submit", async (event) => {
             localStorage.removeItem("rh_italia_sessao");
         }
 
-        showMessage(`Acesso autorizado. Bem-vindo, ${membro.nome}!`, true);
+        showMessage(`Acesso autorizado. Bem-vindo, ${data.membro.nome}!`, true);
         senhaInput.value = "";
 
         window.location.href = "painel.html";
-    catch (error) {
-    console.error("ERRO REAL DO LOGIN:", error);
-    loginMessage.textContent = error.message || String(error);
-    loginMessage.style.color = "#ff4d4d";
-    }
+
+    } catch (error) {
+        console.error("ERRO REAL DO LOGIN:", error);
+        showMessage(error.message || "Erro inesperado ao entrar.");
     } finally {
         loginButton.disabled = false;
         loginButton.textContent = "ENTRAR NO SISTEMA";
     }
 });
 
+// RECUPERAÇÃO DE ACESSO
 document.getElementById("forgotPassword").addEventListener("click", (event) => {
     event.preventDefault();
     showMessage("Para recuperar seu acesso, solicite suporte à administração da Itália.");
 });
 </script>
+    
 
 </body>
     </html>

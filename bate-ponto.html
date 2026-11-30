@@ -112,7 +112,8 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 .summary-top svg{width:20px;height:20px;color:var(--blue-light);flex:0 0 20px}
 .summary-value{margin-top:9px;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
 .summary-note{margin-top:3px;color:#71829a;font-size:9px}
-  /* CARD DO CRONÔMETRO */
+
+/* CARD DO CRONÔMETRO */
 .timer-card{
  margin-top:16px;padding:0;overflow:hidden;border:1px solid var(--border);border-radius:16px;
  background:linear-gradient(145deg,rgba(11,20,37,.98),rgba(8,16,29,.98));box-shadow:var(--shadow)
@@ -197,7 +198,8 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 .toast strong{display:block;font-size:10px}
 .toast span{display:block;margin-top:3px;color:var(--muted);font-size:9px}
 @keyframes toastIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
-  /* CONFIRMAÇÃO */
+
+/* CONFIRMAÇÃO */
 .modal{
  position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;
  padding:20px;background:rgba(0,0,0,.68);backdrop-filter:blur(7px)
@@ -230,7 +232,6 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
  .main{width:100%;margin-left:0;padding:25px 20px calc(105px + env(safe-area-inset-bottom))}
  .page-heading{margin-bottom:19px}
  .overview-card{padding:18px;min-height:0}
- .overview-card:after{width:155px;height:155px;right:-4px;top:-18px}
  .summary-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:17px}
  .summary-card{padding:11px}
  .summary-value{font-size:15px}
@@ -281,6 +282,52 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
  .bottom-nav{width:calc(100% - 14px);min-height:74px}.bottom-item{min-height:60px;font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+/* AJUSTE VISUAL — RELÓGIO DE FUNDO E CONTROLES DO PONTO */
+.main{position:relative;isolation:isolate;overflow:hidden}
+.main:after{
+ content:"";position:absolute;z-index:-1;pointer-events:none;
+ width:390px;height:390px;right:-105px;top:105px;opacity:.105;
+ background-repeat:no-repeat;background-position:center;background-size:contain;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%2354a6ff' stroke-width='4.5' stroke-linecap='round'%3E%3Ccircle cx='100' cy='100' r='78'/%3E%3Cpath d='M100 40v60l39 23M100 14v10M186 100h-10M100 186v-10M14 100h10M57 27l-5-9M143 27l5-9M173 57l9-5M173 143l9 5M57 173l-5 9'/%3E%3C/svg%3E");
+}
+.action[hidden]{display:none!important}
+.actions{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;
+ width:min(100%,430px);max-width:430px;gap:10px;margin:27px auto 4px
+}
+.action{width:100%;min-width:0;min-height:46px;padding:0 13px;font-size:11px}
+#startButton:not([hidden]){grid-column:1/-1;justify-self:center;width:min(230px,100%)}
+.timer-card{min-height:350px}
+.tab-content.active{min-height:305px;padding:25px clamp(18px,3vw,34px) 28px}
+.timer-display{
+ min-height:112px;display:flex;align-items:center;justify-content:center;
+ padding:24px 0 8px;font-size:clamp(54px,7.4vw,78px);letter-spacing:-2.8px;line-height:1.08
+}
+.timer-caption{font-size:11px}
+.pause-clock{margin-top:14px}
+@media(max-width:900px){
+ .main:after{width:320px;height:320px;right:-92px;top:135px;opacity:.10}
+ .timer-card{min-height:335px}
+ .tab-content.active{min-height:290px;padding:23px 18px 25px}
+ .timer-display{min-height:108px;font-size:clamp(52px,11vw,68px);padding:22px 0 8px}
+ .actions{width:min(100%,410px);gap:9px;margin-top:25px}
+}
+@media(max-width:390px){
+ .main:after{width:270px;height:270px;right:-93px;top:145px;opacity:.09}
+ .timer-card{min-height:320px}
+ .tab-content.active{min-height:278px;padding:20px 14px 22px}
+ .timer-display{min-height:100px;font-size:clamp(48px,13vw,58px);letter-spacing:-2px}
+ .actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:23px}
+ .action{min-height:44px;padding:0 8px;font-size:10px}
+ #startButton:not([hidden]){width:min(210px,100%)}
+}
+@media(max-width:340px){
+ .main:after{width:230px;height:230px;right:-85px;top:150px}
+ .timer-display{font-size:46px;letter-spacing:-2px}
+ .action{font-size:9px;gap:5px}
+}
+
 </style>
 </head>
 <body>
@@ -299,11 +346,12 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
   </div>
  </div>
 </header>
+
 <aside class="sidebar">
  <div class="nav-label">MENU PRINCIPAL</div>
- <button class="nav-item" type="button" data-route="painel.html"><span class="nav-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Painel</button>
- <button class="nav-item active" type="button" aria-current="page"><span class="nav-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Ponto</button>
- <button class="nav-item" type="button" data-route="equipe.html"><span class="nav-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Equipe</button>
+ <button class="nav-item" type="button" data-route="painel.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Painel</button>
+ <button class="nav-item active" type="button" aria-current="page"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Ponto</button>
+ <button class="nav-item" type="button" data-route="equipe.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Equipe</button>
  <div class="sidebar-bottom">
   <div class="nav-label">ORGANIZAÇÃO ITÁLIA</div>
  </div>
@@ -323,17 +371,17 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
   </div>
   <div class="summary-grid">
    <div class="summary-card">
-    <div class="summary-top"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> <span>Trabalhado hoje</span></div>
+    <div class="summary-top"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> <span>Trabalhado hoje</span></div>
     <div class="summary-value" id="workedToday">00h 00m</div>
     <div class="summary-note">Tempo contabilizado</div>
    </div>
    <div class="summary-card">
-    <div class="summary-top"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5h3v14H8zM15 5h3v14h-3z"/></svg> <span>Tempo em pausas</span></div>
+    <div class="summary-top"><svg viewBox="0 0 24 24"><path d="M8 5h3v14H8zM15 5h3v14h-3z"/></svg> <span>Tempo em pausas</span></div>
     <div class="summary-value" id="pausedToday">00h 00m</div>
     <div class="summary-note">Intervalos registrados</div>
    </div>
    <div class="summary-card">
-    <div class="summary-top"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg> <span>Situação atual</span></div>
+    <div class="summary-top"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg> <span>Situação atual</span></div>
     <div class="summary-value" id="currentStatus">Disponível</div>
     <div class="summary-note" id="pauseCountLabel">0 pausas nesta jornada</div>
    </div>
@@ -355,10 +403,10 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
    <div class="timer-caption" id="timerCaption">Sua jornada ainda não foi iniciada.</div>
    <div class="pause-clock" id="pauseClock"><span>Tempo de pausa</span><strong id="pauseTimer">00:00:00</strong></div>
    <div class="actions" id="actions">
-    <button class="action action-start" id="startButton" type="button"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 5 11 7-11 7z"/></svg> Iniciar</button>
-    <button class="action action-pause" id="pauseButton" type="button" hidden><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5h3v14H8zM15 5h3v14h-3z"/></svg> Pausar</button>
-    <button class="action action-resume" id="resumeButton" type="button" hidden><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 7v5h-5"/><path d="M20 12a8 8 0 1 0 2 5"/></svg> Retomar</button>
-    <button class="action action-end" id="endButton" type="button" hidden><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/></svg> Encerrar</button>
+    <button class="action action-start" id="startButton" type="button"><svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></svg> Iniciar</button>
+    <button class="action action-pause" id="pauseButton" type="button" hidden><svg viewBox="0 0 24 24"><path d="M8 5h3v14H8zM15 5h3v14h-3z"/></svg> Pausar</button>
+    <button class="action action-resume" id="resumeButton" type="button" hidden><svg viewBox="0 0 24 24"><path d="M20 7v5h-5"/><path d="M20 12a8 8 0 1 0 2 5"/></svg> Retomar</button>
+    <button class="action action-end" id="endButton" type="button" hidden><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg> Encerrar</button>
    </div>
   </section>
 
@@ -372,15 +420,15 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 </main>
 
 <nav class="bottom-nav" aria-label="Navegação principal">
- <a class="bottom-item" href="painel.html"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Painel</span></a>
- <a class="bottom-item active" href="bate-ponto.html" aria-current="page"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Ponto</span></a>
- <a class="bottom-item" href="equipe.html"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Equipe</span></a>
+ <a class="bottom-item" href="painel.html"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Painel</span></a>
+ <a class="bottom-item active" href="bate-ponto.html" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Ponto</span></a>
+ <a class="bottom-item" href="equipe.html"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Equipe</span></a>
 </nav>
 </div>
 
 <div class="notification-area" id="notificationArea" aria-live="polite">
  <div class="cooldown-banner" id="cooldownBanner" role="status" aria-live="polite">
-  <div class="cooldown-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg></div>
+  <div class="cooldown-icon"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg></div>
   <div class="cooldown-copy">
    <div class="cooldown-title">Aguarde para iniciar um novo ponto</div>
    <div class="cooldown-text">A Organização Itália exige um intervalo entre jornadas. O botão será liberado ao final da contagem.</div>
@@ -390,7 +438,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 </div>
 <div class="modal" id="endModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
  <div class="modal-box">
-  <div class="modal-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></div>
+  <div class="modal-icon"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></div>
   <h2 class="modal-title" id="modalTitle">Encerrar jornada?</h2>
   <p class="modal-text">Tem certeza de que deseja encerrar seu ponto? O tempo trabalhado e as pausas desta jornada serão registrados no histórico.</p>
   <div class="modal-actions">
@@ -398,24 +446,33 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
    <button class="modal-btn modal-confirm" id="confirmEnd" type="button">Sim, encerrar</button>
   </div>
  </div>
-</div>
-
-<script>
+   </div>
+   <script>
 "use strict";
-  /*
+
+/*
  * BATE-PONTO · ORGANIZAÇÃO ITÁLIA
  * Este arquivo usa armazenamento local para o protótipo funcional.
  * A sincronização oficial com Cloudflare D1 depende das rotas seguras
  * do Worker; não gravar o ponto oficial apenas no navegador.
  */
-const COOLDOWN_MS = 15 * 1000; // Teste; depois substituir pelo intervalo oficial.
+const COOLDOWN_MS = 15 * 1000;
 const SESSION_KEY = "rh_italia_sessao";
 const memberFallback = { nome: "Integrante", passaporte: "—", cargo: "Membro" };
 
 const ICONS = {
- home: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>`, clock: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`, users: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>`, pause: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5h3v14H8zM15 5h3v14h-3z"/></svg>`,
- play: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 5 11 7-11 7z"/></svg>`, stop: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`, rotate: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 7v5h-5"/><path d="M20 12a8 8 0 1 0 2 5"/></svg>`, history: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>`,
- lock: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>`, activity: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>`, check: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12 4 4L19 6"/></svg>`, info: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>`
+ home: `<svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>`,
+ clock: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+ users: `<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+ pause: `<svg viewBox="0 0 24 24"><path d="M8 5h3v14H8zM15 5h3v14h-3z"/></svg>`,
+ play: `<svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></svg>`,
+ stop: `<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`,
+ rotate: `<svg viewBox="0 0 24 24"><path d="M20 7v5h-5"/><path d="M20 12a8 8 0 1 0 2 5"/></svg>`,
+ history: `<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>`,
+ lock: `<svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>`,
+ activity: `<svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>`,
+ check: `<svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>`,
+ info: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>`
 };
 
 const $ = id => document.getElementById(id);
@@ -486,12 +543,13 @@ function loadState(){
 function toast(title,message,kind="info"){
  const node=document.createElement("div");node.className="toast"+(kind==="error"?" error":"");
  node.innerHTML=`${kind==="error"?ICONS.info:ICONS.check}<div><strong>${safeText(title)}</strong><span>${safeText(message)}</span></div>`;
-  els.notificationArea.appendChild(node);setTimeout(()=>node.remove(),4200);
+ els.notificationArea.appendChild(node);setTimeout(()=>node.remove(),4200);
 }
 function updateButtons(){
  const active=state?.status==="active",paused=state?.status==="paused",cooling=cooldownUntil>Date.now();
- els.start.hidden=!!state;els.start.disabled=cooling;
+ els.start.hidden=!!state;els.start.disabled=!!state||cooling;
  els.pause.hidden=!active;els.resume.hidden=!paused;els.end.hidden=!state;
+ els.pause.disabled=!active;els.resume.disabled=!paused;els.end.disabled=!state;
  if(active){els.pause.innerHTML=ICONS.pause+" Pausar";els.end.innerHTML=ICONS.stop+" Encerrar";}
  if(paused){els.resume.innerHTML=ICONS.rotate+" Retomar";els.end.innerHTML=ICONS.stop+" Encerrar";}
 }

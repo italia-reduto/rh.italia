@@ -187,6 +187,48 @@ footer{border-top:1px solid var(--border);padding:20px 0}
   .login-options{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* TERMOS, POLÍTICAS E DIRETRIZES DA ORGANIZAÇÃO ITÁLIA */
+.legal-section{
+  max-width:980px;margin:20px auto 68px;padding:28px;
+  border:1px solid var(--border);border-radius:18px;
+  background:linear-gradient(145deg,rgba(11,20,37,.82),rgba(7,14,26,.78));
+}
+.legal-heading{margin-bottom:22px}
+.legal-kicker{color:var(--blue2);font-size:10px;font-weight:900;letter-spacing:2px}
+.legal-heading h2{margin-top:9px;font-size:clamp(21px,3vw,28px);font-weight:900;letter-spacing:-.6px}
+.legal-heading p{max-width:760px;margin-top:9px;color:var(--muted);font-size:12px;line-height:1.75}
+.legal-updated{display:inline-block;margin-top:12px;color:#71839d;font-size:10px}
+.legal-section details{
+  margin-top:9px;padding:16px 18px;border:1px solid var(--border);
+  border-radius:11px;background:rgba(5,12,23,.62)
+}
+.legal-section summary{
+  position:relative;cursor:pointer;list-style:none;padding-right:24px;
+  color:#e5edf9;font-size:12px;font-weight:800
+}
+.legal-section summary::-webkit-details-marker{display:none}
+.legal-section summary::after{
+  content:"+";position:absolute;right:0;top:-3px;color:var(--blue2);
+  font-size:20px;font-weight:500
+}
+.legal-section details[open] summary::after{content:"−"}
+.legal-copy{margin-top:13px;color:var(--muted);font-size:11px;line-height:1.85}
+.legal-copy p+p{margin-top:9px}
+.legal-copy ul{padding-left:18px;margin:8px 0}
+.legal-copy li{margin:4px 0}
+.legal-note{
+  margin-top:16px;padding:13px 15px;border-left:2px solid var(--blue);
+  background:rgba(35,136,255,.07);border-radius:0 8px 8px 0;
+  color:#aebbd0;font-size:10px;line-height:1.7
+}
+@media(max-width:760px){
+  .legal-section{margin:8px auto 42px;padding:20px 16px;border-radius:15px}
+  .legal-section details{padding:14px}
+  .legal-section summary{font-size:11px}
+  .legal-copy{font-size:10px}
+}
+
 </style>
 </head>
 <body>
@@ -200,7 +242,7 @@ footer{border-top:1px solid var(--border);padding:20px 0}
       <a class="active" href="#inicio">INÍCIO</a>
       <a href="#sobre">SOBRE</a>
       <a href="#recursos">FUNCIONALIDADES</a>
-      <a href="#contato">CONTATO</a>
+      <a href="#termos">TERMOS</a>
     </nav>
     <div class="system-status"><span class="status-dot"></span> Sistema Online</div>
   </div>
@@ -252,12 +294,142 @@ footer{border-top:1px solid var(--border);padding:20px 0}
       </div>
     </section>
   </div>
+
+  <section class="legal-section" id="termos" aria-labelledby="legal-title">
+    <div class="legal-heading">
+      <div class="legal-kicker">ORGANIZAÇÃO ITÁLIA · DIRETRIZES INSTITUCIONAIS</div>
+      <h2 id="legal-title">Termos de serviço e políticas</h2>
+      <p>
+        Este documento estabelece as condições de utilização do RH Itália,
+        plataforma interna da Organização Itália para apoio à organização
+        administrativa de seus integrantes e atividades de roleplay no Reduto Online.
+      </p>
+      <span class="legal-updated">Última atualização: 30 de novembro de 2026</span>
+    </div>
+
+    <details>
+      <summary>1. Termos de serviço e aceitação</summary>
+      <div class="legal-copy">
+        <p>O RH Itália é uma ferramenta digital interna, mantida para uso da Organização Itália no contexto do jogo Reduto Online. Ao acessar ou utilizar a plataforma, o integrante declara que leu e compreendeu estas regras e concorda em utilizá-la de maneira responsável.</p>
+        <p>O acesso é destinado exclusivamente a pessoas autorizadas pela Organização Itália. A criação ou manutenção de uma conta não representa vínculo empregatício, contrato comercial ou relação com os desenvolvedores do jogo.</p>
+        <p>A Organização Itália pode atualizar estes termos quando houver mudanças nas funções, nos procedimentos internos ou nas necessidades de administração da plataforma. A versão publicada nesta página será a referência vigente.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>2. Contas, credenciais e acesso</summary>
+      <div class="legal-copy">
+        <p>As contas são destinadas ao uso individual do integrante autorizado. O passaporte e a senha são credenciais pessoais e não devem ser compartilhados, emprestados ou publicados.</p>
+        <ul>
+          <li>O integrante deve fornecer informações corretas quando solicitado pela administração da Organização Itália.</li>
+          <li>O integrante deve comunicar à administração qualquer suspeita de acesso indevido ou uso não autorizado da conta.</li>
+          <li>É proibido tentar acessar contas, áreas ou informações sem autorização.</li>
+          <li>A Organização Itália poderá criar, alterar, suspender ou encerrar acessos conforme a situação do integrante e as regras internas.</li>
+        </ul>
+        <p>Em caso de esquecimento ou bloqueio de acesso, o integrante deverá procurar a administração da Organização Itália pelos canais internos oficiais. A equipe administrativa poderá confirmar a identidade antes de prestar suporte.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>3. Uso permitido e conduta na plataforma</summary>
+      <div class="legal-copy">
+        <p>O RH Itália deve ser utilizado somente para finalidades relacionadas à gestão interna da Organização Itália, incluindo cadastro de integrantes, consulta de informações, controle de frequência, equipes, metas, registros e demais recursos disponibilizados.</p>
+        <ul>
+          <li>Não inserir conteúdo ilegal, ofensivo, discriminatório, ameaçador ou alheio às finalidades da plataforma.</li>
+          <li>Não manipular registros, pontos, metas, justificativas ou informações de outros integrantes.</li>
+          <li>Não tentar contornar permissões, explorar falhas ou prejudicar o funcionamento do sistema.</li>
+          <li>Não copiar, divulgar ou utilizar dados internos fora das finalidades autorizadas pela Organização Itália.</li>
+          <li>Respeitar as orientações administrativas e os procedimentos internos da Organização Itália.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>4. Privacidade e informações cadastradas</summary>
+      <div class="legal-copy">
+        <p>Para operar, o RH Itália pode tratar informações fornecidas ou registradas no contexto da Organização Itália, como passaporte interno, nome, cargo, equipe, situação do integrante, registros de frequência, atividades administrativas e dados técnicos necessários ao funcionamento e à segurança do acesso.</p>
+        <p>Essas informações são utilizadas para identificar integrantes, organizar equipes, manter registros administrativos, disponibilizar funcionalidades e apoiar a segurança da plataforma. O acesso às informações deve respeitar as permissões atribuídas a cada função dentro da Organização Itália.</p>
+        <p>O integrante deve evitar inserir dados pessoais sensíveis ou informações de terceiros que não sejam necessárias às atividades internas. A plataforma não deve ser utilizada para armazenar documentos pessoais ou dados privados sem autorização e necessidade legítima.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>5. Armazenamento, segurança e proteção de dados</summary>
+      <div class="legal-copy">
+        <p>Os dados do RH Itália são armazenados por meio dos serviços digitais configurados para a plataforma, incluindo infraestrutura do Supabase. As credenciais de senha são tratadas pelo mecanismo de autenticação configurado no sistema; integrantes não devem solicitar nem compartilhar senhas de terceiros.</p>
+        <p>A Organização Itália adota medidas técnicas e administrativas compatíveis com a finalidade da ferramenta, mas nenhum serviço conectado à internet pode ter disponibilidade ou segurança absoluta garantida. O integrante também contribui para a proteção da conta ao manter suas credenciais em sigilo e utilizar dispositivos confiáveis.</p>
+        <p>Quando houver suspeita de incidente, falha ou exposição de informação, o integrante deverá comunicar a administração da Organização Itália para avaliação e adoção das medidas cabíveis.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>6. Registros, frequência e informações administrativas</summary>
+      <div class="legal-copy">
+        <p>Os registros de ponto, frequência, metas, equipes e atividades disponíveis no RH Itália servem ao acompanhamento interno da Organização Itália dentro do roleplay. Eles devem refletir as informações registradas pelos próprios integrantes ou por responsáveis autorizados.</p>
+        <p>O integrante deve conferir seus registros e comunicar divergências à administração. Correções, justificativas ou ajustes somente poderão ser realizados por pessoas autorizadas, conforme os procedimentos internos da Organização Itália.</p>
+        <p>O uso da plataforma não substitui comunicados oficiais, decisões da liderança ou regras vigentes da Organização Itália.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>7. Disponibilidade, manutenção e alterações</summary>
+      <div class="legal-copy">
+        <p>A Organização Itália poderá realizar manutenção, atualizar recursos, corrigir erros, alterar permissões ou suspender temporariamente o RH Itália quando necessário. A plataforma pode ficar indisponível por fatores técnicos, falhas de conexão ou serviços externos.</p>
+        <p>As funcionalidades podem ser modificadas, adicionadas ou removidas conforme a evolução dos procedimentos da Organização Itália. Sempre que possível, mudanças relevantes serão comunicadas pelos canais internos.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>8. Suspensão, encerramento e medidas administrativas</summary>
+      <div class="legal-copy">
+        <p>O acesso poderá ser limitado, suspenso ou encerrado quando o integrante deixar a Organização Itália, quando houver necessidade de segurança ou quando forem identificadas violações destes termos ou das regras internas.</p>
+        <p>Medidas administrativas relacionadas ao uso da plataforma serão avaliadas pela Organização Itália conforme o contexto e suas normas internas. A suspensão de acesso ao RH Itália não determina, por si só, qualquer resultado fora do âmbito da organização e do roleplay.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>9. Propriedade, identidade e finalidade do projeto</summary>
+      <div class="legal-copy">
+        <p>O nome, a identidade visual, os materiais institucionais e a estrutura administrativa apresentados no RH Itália são utilizados no contexto interno da Organização Itália. Não é permitido copiar, redistribuir, modificar ou apresentar esses materiais como se fossem oficiais de terceiros sem autorização da organização.</p>
+        <p>O RH Itália é um projeto independente de apoio ao roleplay. Não é um serviço oficial do Reduto Online, não representa os desenvolvedores do jogo e não deve ser interpretado como empresa, órgão público ou sistema governamental real.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>10. Solicitações, dúvidas e correção de informações</summary>
+      <div class="legal-copy">
+        <p>Para solicitar correção de cadastro, relatar problema de acesso, questionar um registro ou esclarecer dúvidas sobre privacidade e uso da plataforma, o integrante deverá procurar a administração da Organização Itália pelos canais internos oficiais.</p>
+        <p>A solicitação deve indicar o assunto e as informações necessárias para localizar o registro. Não envie sua senha, códigos de acesso ou credenciais em mensagens de suporte.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>11. Responsabilidades do integrante</summary>
+      <div class="legal-copy">
+        <p>O integrante é responsável por utilizar sua conta de forma adequada, manter suas credenciais protegidas, fornecer informações corretas e respeitar as permissões e orientações da Organização Itália. O uso indevido da plataforma poderá resultar em revisão de registros e medidas administrativas internas.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>12. Alterações destes termos</summary>
+      <div class="legal-copy">
+        <p>Estes termos poderão ser revisados pela Organização Itália sempre que houver mudanças relevantes no sistema ou nas regras internas. A data de atualização será alterada quando uma nova versão for publicada. Cabe ao integrante consultar periodicamente esta seção.</p>
+      </div>
+    </details>
+
+    <div class="legal-note">
+      O RH Itália é uma ferramenta interna de roleplay da Organização Itália.
+      Estes textos organizam as regras de uso da plataforma e não substituem
+      orientação jurídica nem constituem contrato de trabalho ou serviço.
+    </div>
+  </section>
+
 </main>
 
 <footer id="contato">
   <div class="container footer-content">
     <span>© 2026 ITÁLIA · REDUTO ONLINE</span>
-    <a href="#acesso">Acesso ao sistema</a>
+    <a href="#termos">Termos de serviço e políticas</a>
   </div>
 </footer>
 
@@ -388,4 +560,4 @@ document.getElementById("forgotPassword").addEventListener("click", (event) => {
 });
 </script>
 </body>
-</html>
+</html

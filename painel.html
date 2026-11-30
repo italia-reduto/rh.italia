@@ -312,7 +312,7 @@ button:focus-visible { outline: 2px solid var(--blue-light); outline-offset: 3px
     font-weight: 650;
     white-space: nowrap;
   }
-  .bottom-item .nav-icon { width: auto; height: 25px; font-size: 25px; line-height: 25px; }
+  .bottom-item .nav-icon { width: 20px; height: 20px; font-size: 0; line-height: 0; flex: 0 0 20px; }
   .bottom-item.active { color: var(--blue-light); background: rgba(35,136,255,.13); }
 }
 
@@ -344,7 +344,7 @@ button:focus-visible { outline: 2px solid var(--blue-light); outline-offset: 3px
     gap: 5px;
   }
   .bottom-item { min-height: 64px; font-size: 12px; }
-  .bottom-item .nav-icon { height: 23px; font-size: 23px; line-height: 23px; }
+  .bottom-item .nav-icon { height: 20px; width: 20px; font-size: 0; line-height: 0; flex: 0 0 20px; }
 }
 
 /* MUITO ESTREITO */
@@ -363,6 +363,21 @@ button:focus-visible { outline: 2px solid var(--blue-light); outline-offset: 3px
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+/* Família de ícones unificada: traço, caixa e dimensões iguais */
+.nav-icon{
+  width:20px;height:20px;flex:0 0 20px;display:inline-flex;
+  align-items:center;justify-content:center;font-size:0;line-height:0;
+}
+.nav-icon svg,.card-icon svg,.empty-icon svg{
+  width:20px;height:20px;display:block;fill:none;stroke:currentColor;
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+}
+.card-icon{font-size:0}
+.empty-icon{display:flex;align-items:center;justify-content:center;font-size:0}
+.bottom-item .nav-icon{width:20px;height:20px;flex:0 0 20px}
+.bottom-item .nav-icon svg{width:20px;height:20px}
+
 </style>
 </head>
 
@@ -390,9 +405,9 @@ button:focus-visible { outline: 2px solid var(--blue-light); outline-offset: 3px
 
 <aside class="sidebar">
   <div class="nav-label">MENU PRINCIPAL</div>
-  <button class="nav-item active" data-page="painel"><span class="nav-icon">⌂</span>Painel</button>
-  <button class="nav-item" data-page="ponto"><span class="nav-icon">◷</span>Ponto</button>
-  <button class="nav-item" data-page="equipe"><span class="nav-icon">♙</span>Equipe</button>
+  <button class="nav-item active" data-page="painel"><span class="nav-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Painel</button>
+  <button class="nav-item" data-page="ponto"><span class="nav-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Ponto</button>
+  <button class="nav-item" data-page="equipe"><span class="nav-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Equipe</button>
 </aside>
 
 <main class="main">
@@ -403,25 +418,25 @@ button:focus-visible { outline: 2px solid var(--blue-light); outline-offset: 3px
 
   <section class="cards">
     <article class="card">
-      <div class="card-top"><div class="card-icon">♙</div></div>
+      <div class="card-top"><div class="card-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div></div>
       <div class="card-value" id="totalMembros">--</div>
       <div class="card-label">Membros ativos</div>
     </article>
 
     <article class="card">
-      <div class="card-top"><div class="card-icon">◷</div></div>
+      <div class="card-top"><div class="card-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div></div>
       <div class="card-value" id="totalPresencas">--</div>
       <div class="card-label">Presenças hoje</div>
     </article>
 
     <article class="card">
-      <div class="card-top"><div class="card-icon">▤</div></div>
+      <div class="card-top"><div class="card-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6M9 9h6M9 13h6M9 17h4"/></svg></div></div>
       <div class="card-value" id="totalTickets">--</div>
       <div class="card-label">Tickets abertos</div>
     </article>
 
     <article class="card">
-      <div class="card-top"><div class="card-icon">◎</div></div>
+      <div class="card-top"><div class="card-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div></div>
       <div class="card-value" id="totalMetas">--</div>
       <div class="card-label">Metas pendentes</div>
     </article>
@@ -432,7 +447,7 @@ button:focus-visible { outline: 2px solid var(--blue-light); outline-offset: 3px
       <div class="panel-title">Atividade recente</div>
       <div class="panel-subtitle">Últimas movimentações registradas</div>
       <div class="empty">
-        <div class="empty-icon">◷</div>
+        <div class="empty-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
         <div class="empty-text">Nenhuma atividade registrada.</div>
       </div>
     </div>
@@ -441,7 +456,7 @@ button:focus-visible { outline: 2px solid var(--blue-light); outline-offset: 3px
       <div class="panel-title">Resumo</div>
       <div class="panel-subtitle">Situação geral do sistema</div>
       <div class="empty">
-        <div class="empty-icon">▦</div>
+        <div class="empty-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></div>
         <div class="empty-text">Os dados serão carregados do banco.</div>
       </div>
     </div>
@@ -449,9 +464,9 @@ button:focus-visible { outline: 2px solid var(--blue-light); outline-offset: 3px
 </main>
 
 <nav class="bottom-nav" aria-label="Navegação principal">
-  <button class="bottom-item active" data-page="painel"><span class="nav-icon">⌂</span><span>Painel</span></button>
-  <button class="bottom-item" data-page="ponto"><span class="nav-icon">◷</span><span>Ponto</span></button>
-  <button class="bottom-item" data-page="equipe"><span class="nav-icon">♙</span><span>Equipe</span></button>
+  <button class="bottom-item active" data-page="painel"><span class="nav-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><span>Painel</span></button>
+  <button class="bottom-item" data-page="ponto"><span class="nav-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span>Ponto</span></button>
+  <button class="bottom-item" data-page="equipe"><span class="nav-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>Equipe</span></button>
 </nav>
 
 </div>
@@ -475,7 +490,7 @@ function navigate(page) {
 }
 
 document.querySelectorAll("[data-page]").forEach(button => {
-  button.addEventListener("click", () => navigate(button.dataset.page));
+  button.addEventListener("click", () => { if (button.dataset.page === "ponto") { window.location.href = "bate-ponto.html"; return; } navigate(button.dataset.page); });
 });
 
 /* Dados do membro enviados pelo login */

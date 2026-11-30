@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#050914">
+<title>RH Itália | Controle de Ponto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#050914;--surface:#0b1425;--surface2:#101d32;--surface3:#08111f;
+ --border:rgba(130,160,200,.13);--text:#f3f6fc;--muted:#8795aa;
+ --blue:#2388ff;--blue-light:#54a6ff;--green:#31d18b;--amber:#e9b85d;--red:#ff6675;
+ --sidebar-width:238px;--shadow:0 12px 30px rgba(0,0,0,.22)
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{min-height:100%;scroll-behavior:smooth}
+body{
+ min-height:100vh;min-height:100dvh;background:
+ radial-gradient(ellipse at 72% -25%,rgba(35,136,255,.09),transparent 48%),var(--bg);
+ color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+ overflow-x:hidden;-webkit-font-smoothing:antialiased
+}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:2px solid var(--blue-light);outline-offset:3px}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.app{min-height:100vh;min-height:100dvh}
+
+/* TOPBAR — mesmo modelo institucional do painel.html */
+.topbar{
+ min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:18px;
+ padding:0 clamp(20px,4vw,64px);background:rgba(5,9,20,.92);
+ border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;
+ backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)
+}
+.brand,.profile{display:flex;align-items:center;min-width:0}
+.brand{gap:12px;flex-shrink:0}
+.brand-mark{
+ width:40px;height:40px;display:grid;place-items:center;flex:0 0 auto;border-radius:11px;
+ color:#fff;font-size:17px;font-weight:800;background:linear-gradient(145deg,#278fff,#1050b5);
+ box-shadow:0 5px 18px rgba(35,136,255,.16)
+}
+.brand-name{font-size:15px;font-weight:850;letter-spacing:1.5px}
+.brand-sub{margin-top:3px;color:var(--muted);font-size:9px;letter-spacing:1.7px}
+.profile{gap:11px;max-width:min(48vw,360px)}
+.avatar{
+ width:42px;height:42px;flex:0 0 auto;display:grid;place-items:center;overflow:hidden;border-radius:50%;
+ color:#d9eaff;font-size:16px;background:linear-gradient(145deg,#17375b,#0c1c32);
+ border:1px solid rgba(84,166,255,.25)
+}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.profile-info{min-width:0;display:flex;flex-direction:column;gap:3px}
+.profile-name{max-width:100%;overflow:hidden;color:var(--text);font-size:12px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+.profile-meta{color:var(--muted);font-size:10px;line-height:1.35}
+.profile-role{color:var(--blue-light);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* MENU DESKTOP */
+.sidebar{
+ position:fixed;top:76px;bottom:0;left:0;z-index:30;width:var(--sidebar-width);
+ padding:25px 14px 18px;display:flex;flex-direction:column;gap:6px;
+ background:rgba(8,16,29,.96);border-right:1px solid var(--border)
+}
+.nav-label{padding:5px 12px 12px;color:#71829a;font-size:9px;font-weight:700;letter-spacing:1.5px}
+.nav-item{
+ width:100%;min-height:42px;display:flex;align-items:center;gap:12px;padding:10px 13px;
+ border-radius:9px;color:#9aa9bd;background:transparent;text-align:left;font-size:12px;font-weight:550;
+ transition:background .18s ease,color .18s ease
+}
+.nav-item:hover{color:#fff;background:rgba(35,136,255,.08)}
+.nav-item.active{color:var(--blue-light);background:linear-gradient(100deg,rgba(35,136,255,.19),rgba(35,136,255,.07));box-shadow:inset 0 0 0 1px rgba(84,166,255,.10)}
+.nav-icon{width:20px;height:20px;flex:0 0 20px;display:inline-flex;align-items:center;justify-content:center}
+.nav-icon svg{width:20px;height:20px}
+.sidebar-bottom{margin-top:auto;padding-top:13px;border-top:1px solid var(--border)}
+
+/* CONTEÚDO */
+.main{
+ width:calc(100% - var(--sidebar-width));max-width:1660px;min-width:0;margin-left:var(--sidebar-width);
+ padding:34px clamp(24px,4vw,62px) 54px
+}
+.page-heading{margin-bottom:22px}
+.page-heading h1{color:var(--text);font-size:clamp(24px,2.2vw,31px);font-weight:800;letter-spacing:-.8px;line-height:1.2}
+.page-heading p{margin-top:7px;color:var(--muted);font-size:12px;line-height:1.5}
+
+/* CARD PRINCIPAL / RESUMO */
+.overview-card{
+ position:relative;isolation:isolate;overflow:hidden;min-height:205px;padding:23px;
+ border:1px solid var(--border);border-radius:16px;
+ background:linear-gradient(145deg,rgba(16,29,50,.97),rgba(8,17,31,.98));
+ box-shadow:var(--shadow)
+}
+.overview-card:after{
+ content:"";position:absolute;z-index:-1;pointer-events:none;
+ width:190px;height:190px;right:5px;top:-25px;opacity:.105;
+ background-repeat:no-repeat;background-position:center;background-size:contain;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%2354a6ff' stroke-width='5' stroke-linecap='round'%3E%3Ccircle cx='100' cy='100' r='78'/%3E%3Cpath d='M100 40v60l39 23M100 14v10M186 100h-10M100 186v-10M14 100h10'/%3E%3C/svg%3E")
+}
+.overview-head{position:relative;z-index:1;max-width:620px}
+.overview-kicker{color:var(--blue-light);font-size:9px;font-weight:850;letter-spacing:1.8px}
+.overview-title{margin-top:8px;font-size:19px;font-weight:800;letter-spacing:-.4px}
+.overview-description{max-width:540px;margin-top:6px;color:var(--muted);font-size:11px;line-height:1.65}
+.summary-grid{
+ position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:11px;margin-top:21px;max-width:850px
+}
+.summary-card{
+ min-width:0;padding:13px 14px;border:1px solid rgba(130,160,200,.11);
+ border-radius:11px;background:rgba(5,12,23,.62)
+}
+.summary-top{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:10px}
+.summary-top svg{width:20px;height:20px;color:var(--blue-light);flex:0 0 20px}
+.summary-value{margin-top:9px;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.summary-note{margin-top:3px;color:#71829a;font-size:9px}
+  /* CARD DO CRONÔMETRO */
+.timer-card{
+ margin-top:16px;padding:0;overflow:hidden;border:1px solid var(--border);border-radius:16px;
+ background:linear-gradient(145deg,rgba(11,20,37,.98),rgba(8,16,29,.98));box-shadow:var(--shadow)
+}
+.tabs{display:grid;grid-template-columns:1fr 1fr;padding:7px;gap:7px;border-bottom:1px solid var(--border)}
+.tab{
+ min-height:39px;border-radius:9px;background:transparent;color:var(--muted);
+ font-size:10px;font-weight:850;letter-spacing:1px;transition:.18s
+}
+.tab.active{background:rgba(35,136,255,.14);color:var(--blue-light);box-shadow:inset 0 0 0 1px rgba(84,166,255,.1)}
+.tab-content{display:none;padding:23px}
+.tab-content.active{display:block}
+.timer-topline{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.timer-label{color:var(--muted);font-size:9px;font-weight:850;letter-spacing:1.5px}
+.status-pill{
+ display:inline-flex;align-items:center;gap:7px;padding:6px 9px;border-radius:99px;
+ background:rgba(130,160,200,.08);color:#aab6c8;font-size:9px;font-weight:800;white-space:nowrap
+}
+.status-pill:before{content:"";width:6px;height:6px;border-radius:50%;background:#71829a}
+.status-pill.running{background:rgba(49,209,139,.09);color:#75ddb0}
+.status-pill.running:before{background:var(--green);box-shadow:0 0 8px rgba(49,209,139,.5)}
+.status-pill.paused{background:rgba(233,184,93,.1);color:#e9c77d}
+.status-pill.paused:before{background:var(--amber)}
+.timer-display{
+ padding:19px 0 6px;text-align:center;font-size:clamp(42px,7vw,64px);
+ font-weight:850;letter-spacing:-2px;line-height:1.05;font-variant-numeric:tabular-nums
+}
+.timer-caption{text-align:center;color:var(--muted);font-size:10px}
+.pause-clock{
+ display:none;width:max-content;max-width:100%;margin:13px auto 0;padding:7px 11px;
+ border:1px solid rgba(233,184,93,.16);border-radius:9px;
+ background:rgba(233,184,93,.06);color:#e9c77d;font-size:10px;font-variant-numeric:tabular-nums
+}
+.pause-clock.visible{display:flex;align-items:center;gap:7px}
+.actions{display:flex;justify-content:center;gap:9px;margin:21px auto 0;max-width:440px}
+.action{
+ min-height:43px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ padding:0 20px;border-radius:9px;font-size:11px;font-weight:800;transition:.18s;
+ border:1px solid transparent;min-width:132px
+}
+.action svg{width:16px;height:16px}
+.action:disabled{opacity:.46;cursor:not-allowed;filter:saturate(.55)}
+.action-start,.action-resume{color:#fff;background:linear-gradient(100deg,#176bd4,#238cff);box-shadow:0 6px 18px rgba(35,136,255,.15)}
+.action-start:hover,.action-resume:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.action-pause{color:#e9c77d;background:rgba(233,184,93,.08);border-color:rgba(233,184,93,.19)}
+.action-end{color:#ff8994;background:rgba(255,102,117,.07);border-color:rgba(255,102,117,.18)}
+.action-pause:hover{background:rgba(233,184,93,.13)}
+.action-end:hover{background:rgba(255,102,117,.12)}
+.cooldown-banner{
+ display:none;margin:0 23px 20px;padding:13px 14px;border:1px solid rgba(84,166,255,.19);
+ border-radius:11px;background:rgba(35,136,255,.07);gap:11px;align-items:center
+}
+.cooldown-banner.visible{display:flex}
+.cooldown-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:9px;background:rgba(35,136,255,.13);color:var(--blue-light)}
+.cooldown-icon svg{width:18px;height:18px}
+.cooldown-copy{min-width:0;flex:1}
+.cooldown-title{font-size:11px;font-weight:800}
+.cooldown-text{margin-top:3px;color:var(--muted);font-size:10px;line-height:1.45}
+.cooldown-time{color:var(--blue-light);font-size:17px;font-weight:850;font-variant-numeric:tabular-nums}
+
+/* HISTÓRICO */
+.history-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.history-heading h2{font-size:14px;font-weight:800}
+.history-sub{margin-top:4px;color:var(--muted);font-size:10px}
+.history-empty{min-height:155px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;color:var(--muted)}
+.history-empty svg{width:27px;height:27px;color:#6885a8;opacity:.8}
+.history-empty strong{font-size:11px;color:#b6c2d3}
+.history-empty span{font-size:10px}
+.history-list{display:grid;gap:10px}
+.history-item{padding:14px;border:1px solid var(--border);border-radius:11px;background:rgba(5,12,23,.52)}
+.history-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:11px}
+.history-date{font-size:11px;font-weight:800}
+.history-status{padding:5px 8px;border-radius:99px;background:rgba(49,209,139,.08);color:#75ddb0;font-size:8px;font-weight:850}
+.history-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.history-cell{padding:9px;border-radius:8px;background:rgba(16,29,50,.75)}
+.history-cell small{display:block;color:#71829a;font-size:8px;text-transform:uppercase;letter-spacing:.5px}
+.history-cell strong{display:block;margin-top:5px;color:#e5edf9;font-size:10px;font-variant-numeric:tabular-nums}
+.notification-area{position:fixed;top:86px;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 28px));z-index:150;pointer-events:none;display:grid;gap:8px}
+.toast{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:11px;background:rgba(11,20,37,.97);border:1px solid var(--border);box-shadow:0 12px 30px rgba(0,0,0,.3);animation:toastIn .22s ease}
+.toast svg{width:18px;height:18px;flex:0 0 18px;color:var(--blue-light)}
+.toast.error svg{color:var(--red)}
+.toast strong{display:block;font-size:10px}
+.toast span{display:block;margin-top:3px;color:var(--muted);font-size:9px}
+@keyframes toastIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
+  /* CONFIRMAÇÃO */
+.modal{
+ position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;
+ padding:20px;background:rgba(0,0,0,.68);backdrop-filter:blur(7px)
+}
+.modal.open{display:flex}
+.modal-box{width:min(390px,100%);padding:23px;border:1px solid var(--border);border-radius:16px;background:#0b1425;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.modal-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:rgba(255,102,117,.09);color:var(--red)}
+.modal-icon svg{width:21px;height:21px}
+.modal-title{margin-top:14px;font-size:16px;font-weight:850}
+.modal-text{margin-top:7px;color:var(--muted);font-size:11px;line-height:1.65}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.modal-btn{min-height:38px;padding:0 14px;border-radius:8px;font-size:10px;font-weight:800}
+.modal-cancel{background:#17243a;color:#b9c6d8}
+.modal-confirm{background:rgba(255,102,117,.14);color:#ff8994;border:1px solid rgba(255,102,117,.18)}
+
+/* NAVEGAÇÃO INFERIOR MOBILE — MESMO PADRÃO DO PAINEL */
+.bottom-nav{display:none}
+
+/* RESPONSIVIDADE */
+@media(max-width:1180px) and (min-width:901px){
+ :root{--sidebar-width:210px}
+ .main{padding-left:27px;padding-right:27px}
+}
+@media(max-width:900px){
+ .topbar{min-height:68px;padding:0 18px}
+ .brand-mark{width:36px;height:36px}
+ .brand-name{font-size:14px}.brand-sub{font-size:8px}
+ .profile{max-width:58%;gap:9px}.avatar{width:38px;height:38px}
+ .sidebar{display:none}
+ .main{width:100%;margin-left:0;padding:25px 20px calc(105px + env(safe-area-inset-bottom))}
+ .page-heading{margin-bottom:19px}
+ .overview-card{padding:18px;min-height:0}
+ .overview-card:after{width:155px;height:155px;right:-4px;top:-18px}
+ .summary-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:17px}
+ .summary-card{padding:11px}
+ .summary-value{font-size:15px}
+ .timer-card{margin-top:13px}
+ .tab-content{padding:19px}
+ .timer-display{font-size:clamp(42px,10vw,58px)}
+ .bottom-nav{
+  position:fixed;left:50%;right:auto;transform:translateX(-50%);
+  width:min(560px,calc(100% - 24px));bottom:calc(12px + env(safe-area-inset-bottom));
+  z-index:100;min-height:82px;padding:7px;display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;
+  background:rgba(11,20,37,.96);border:1px solid rgba(130,160,200,.17);
+  border-radius:15px;box-shadow:0 8px 28px rgba(0,0,0,.38);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)
+ }
+ .bottom-item{
+  min-width:0;min-height:66px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:6px;padding:7px 4px;border-radius:11px;
+  color:#91a0b4;background:transparent;font-size:13px;font-weight:650;white-space:nowrap;text-decoration:none
+ }
+ .bottom-item svg{width:25px;height:25px}
+ .bottom-item.active{color:var(--blue-light);background:rgba(35,136,255,.13)}
+ .notification-area{top:77px}
+}
+@media(max-width:390px){
+ .topbar{padding:0 13px;gap:8px}.brand{gap:8px}.brand-mark{width:33px;height:33px;border-radius:9px}
+ .brand-name{font-size:12px;letter-spacing:1.1px}.brand-sub{display:none}
+ .profile{max-width:61%;gap:7px}.avatar{width:34px;height:34px;font-size:14px}
+ .profile-name{font-size:10px}.profile-meta{font-size:9px}
+ .main{padding:21px 13px calc(100px + env(safe-area-inset-bottom))}
+ .page-heading h1{font-size:23px}.page-heading p{font-size:11px}
+ .overview-card{padding:15px}.overview-card:after{width:120px;height:120px;right:-8px;top:-10px}
+ .overview-title{font-size:16px}.overview-description{font-size:10px;max-width:78%}
+ .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .summary-card{padding:10px}.summary-value{font-size:14px}
+ .tab-content{padding:16px}
+ .timer-display{font-size:41px;letter-spacing:-1.5px}
+ .actions{gap:7px}.action{min-width:0;flex:1;padding:0 11px;min-height:41px;font-size:10px}
+ .history-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bottom-nav{width:calc(100% - 20px);min-height:78px;padding:6px;gap:5px}
+ .bottom-item{min-height:64px;font-size:12px}.bottom-item svg{width:23px;height:23px}
+}
+@media(max-width:340px){
+ .topbar{padding:0 9px}.brand-name{font-size:11px}.profile{max-width:63%}
+ .profile-name{max-width:112px}.main{padding-left:10px;padding-right:10px}
+ .overview-card{padding:13px}.summary-card{padding:8px}.summary-top{font-size:9px}
+ .summary-value{font-size:13px}.timer-display{font-size:36px}
+ .bottom-nav{width:calc(100% - 14px);min-height:74px}.bottom-item{min-height:60px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+ <div class="brand">
+  <div class="brand-mark">I</div>
+  <div><div class="brand-name">ITÁLIA</div><div class="brand-sub">RECURSOS HUMANOS</div></div>
+ </div>
+ <div class="profile">
+  <div class="avatar" id="avatar">I</div>
+  <div class="profile-info">
+   <div class="profile-name" id="memberName">Carregando...</div>
+   <div class="profile-meta">Matrícula: <span id="memberMatricula">—</span></div>
+   <div class="profile-meta profile-role" id="memberCargo">—</div>
+  </div>
+ </div>
+</header>
+<aside class="sidebar">
+ <div class="nav-label">MENU PRINCIPAL</div>
+ <button class="nav-item" type="button" data-route="painel.html"><span class="nav-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Painel</button>
+ <button class="nav-item active" type="button" aria-current="page"><span class="nav-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Ponto</button>
+ <button class="nav-item" type="button" data-route="equipe.html"><span class="nav-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Equipe</button>
+ <div class="sidebar-bottom">
+  <div class="nav-label">ORGANIZAÇÃO ITÁLIA</div>
+ </div>
+</aside>
+
+<main class="main">
+ <section class="page-heading">
+  <h1>Controle de ponto</h1>
+  <p>Gerencie sua jornada e consulte seus registros na Organização Itália.</p>
+ </section>
+
+ <section class="overview-card" aria-labelledby="overviewTitle">
+  <div class="overview-head">
+   <div class="overview-kicker">ORGANIZAÇÃO ITÁLIA · FREQUÊNCIA</div>
+   <h2 class="overview-title" id="overviewTitle">Controle de jornada</h2>
+   <p class="overview-description">Acompanhe seu tempo de trabalho, suas pausas e a situação atual do seu ponto.</p>
+  </div>
+  <div class="summary-grid">
+   <div class="summary-card">
+    <div class="summary-top"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> <span>Trabalhado hoje</span></div>
+    <div class="summary-value" id="workedToday">00h 00m</div>
+    <div class="summary-note">Tempo contabilizado</div>
+   </div>
+   <div class="summary-card">
+    <div class="summary-top"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5h3v14H8zM15 5h3v14h-3z"/></svg> <span>Tempo em pausas</span></div>
+    <div class="summary-value" id="pausedToday">00h 00m</div>
+    <div class="summary-note">Intervalos registrados</div>
+   </div>
+   <div class="summary-card">
+    <div class="summary-top"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg> <span>Situação atual</span></div>
+    <div class="summary-value" id="currentStatus">Disponível</div>
+    <div class="summary-note" id="pauseCountLabel">0 pausas nesta jornada</div>
+   </div>
+  </div>
+ </section>
+
+ <section class="timer-card" aria-label="Cronômetro e histórico de ponto">
+  <div class="tabs" role="tablist" aria-label="Seções do controle de ponto">
+   <button class="tab active" id="tabPoint" type="button" role="tab" aria-selected="true">PONTO</button>
+   <button class="tab" id="tabHistory" type="button" role="tab" aria-selected="false">HISTÓRICO</button>
+  </div>
+
+  <section class="tab-content active" id="pointContent" role="tabpanel">
+   <div class="timer-topline">
+    <span class="timer-label">TEMPO DE JORNADA</span>
+    <span class="status-pill" id="statusPill">Aguardando início</span>
+   </div>
+   <div class="timer-display" id="workTimer">00:00:00</div>
+   <div class="timer-caption" id="timerCaption">Sua jornada ainda não foi iniciada.</div>
+   <div class="pause-clock" id="pauseClock"><span>Tempo de pausa</span><strong id="pauseTimer">00:00:00</strong></div>
+   <div class="actions" id="actions">
+    <button class="action action-start" id="startButton" type="button"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 5 11 7-11 7z"/></svg> Iniciar</button>
+    <button class="action action-pause" id="pauseButton" type="button" hidden><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5h3v14H8zM15 5h3v14h-3z"/></svg> Pausar</button>
+    <button class="action action-resume" id="resumeButton" type="button" hidden><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 7v5h-5"/><path d="M20 12a8 8 0 1 0 2 5"/></svg> Retomar</button>
+    <button class="action action-end" id="endButton" type="button" hidden><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/></svg> Encerrar</button>
+   </div>
+  </section>
+
+  <section class="tab-content" id="historyContent" role="tabpanel">
+   <div class="history-heading">
+    <div><h2>Meu histórico</h2><p class="history-sub">Jornadas encerradas e pausas registradas neste navegador.</p></div>
+   </div>
+   <div id="historyList"></div>
+  </section>
+ </section>
+</main>
+
+<nav class="bottom-nav" aria-label="Navegação principal">
+ <a class="bottom-item" href="painel.html"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Painel</span></a>
+ <a class="bottom-item active" href="bate-ponto.html" aria-current="page"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Ponto</span></a>
+ <a class="bottom-item" href="equipe.html"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Equipe</span></a>
+</nav>
+</div>
+
+<div class="notification-area" id="notificationArea" aria-live="polite">
+ <div class="cooldown-banner" id="cooldownBanner" role="status" aria-live="polite">
+  <div class="cooldown-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg></div>
+  <div class="cooldown-copy">
+   <div class="cooldown-title">Aguarde para iniciar um novo ponto</div>
+   <div class="cooldown-text">A Organização Itália exige um intervalo entre jornadas. O botão será liberado ao final da contagem.</div>
+  </div>
+  <div class="cooldown-time" id="cooldownTime">00:15</div>
+ </div>
+</div>
+<div class="modal" id="endModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+ <div class="modal-box">
+  <div class="modal-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></div>
+  <h2 class="modal-title" id="modalTitle">Encerrar jornada?</h2>
+  <p class="modal-text">Tem certeza de que deseja encerrar seu ponto? O tempo trabalhado e as pausas desta jornada serão registrados no histórico.</p>
+  <div class="modal-actions">
+   <button class="modal-btn modal-cancel" id="cancelEnd" type="button">Continuar jornada</button>
+   <button class="modal-btn modal-confirm" id="confirmEnd" type="button">Sim, encerrar</button>
+  </div>
+ </div>
+</div>
+
+<script>
+"use strict";
+  /*
+ * BATE-PONTO · ORGANIZAÇÃO ITÁLIA
+ * Este arquivo usa armazenamento local para o protótipo funcional.
+ * A sincronização oficial com Cloudflare D1 depende das rotas seguras
+ * do Worker; não gravar o ponto oficial apenas no navegador.
+ */
+const COOLDOWN_MS = 15 * 1000; // Teste; depois substituir pelo intervalo oficial.
+const SESSION_KEY = "rh_italia_sessao";
+const memberFallback = { nome: "Integrante", passaporte: "—", cargo: "Membro" };
+
+const ICONS = {
+ home: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>`, clock: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`, users: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>`, pause: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5h3v14H8zM15 5h3v14h-3z"/></svg>`,
+ play: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 5 11 7-11 7z"/></svg>`, stop: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`, rotate: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 7v5h-5"/><path d="M20 12a8 8 0 1 0 2 5"/></svg>`, history: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>`,
+ lock: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>`, activity: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>`, check: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12 4 4L19 6"/></svg>`, info: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>`
+};
+
+const $ = id => document.getElementById(id);
+const els = {
+ memberName:$("memberName"), memberMatricula:$("memberMatricula"), memberCargo:$("memberCargo"), avatar:$("avatar"),
+ workedToday:$("workedToday"), pausedToday:$("pausedToday"), currentStatus:$("currentStatus"),
+ pauseCountLabel:$("pauseCountLabel"), workTimer:$("workTimer"), timerCaption:$("timerCaption"),
+ statusPill:$("statusPill"), pauseClock:$("pauseClock"), pauseTimer:$("pauseTimer"),
+ start:$("startButton"), pause:$("pauseButton"), resume:$("resumeButton"), end:$("endButton"),
+ cooldownBanner:$("cooldownBanner"), cooldownTime:$("cooldownTime"), notificationArea:$("notificationArea"),
+ pointTab:$("tabPoint"), historyTab:$("tabHistory"), pointContent:$("pointContent"),
+ historyContent:$("historyContent"), historyList:$("historyList"), modal:$("endModal"),
+ cancelEnd:$("cancelEnd"), confirmEnd:$("confirmEnd")
+};
+
+let member = memberFallback;
+let state = null;
+let history = [];
+let cooldownUntil = 0;
+let tickInterval = null;
+
+function readSession(){
+ try{
+  const raw = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
+  const parsed = raw ? JSON.parse(raw) : null;
+  if(parsed?.membro) return parsed.membro;
+ }catch(err){ console.warn("Sessão do RH não pôde ser lida.",err); }
+ return null;
+}
+function readJSON(key,fallback){
+ try{ const value=JSON.parse(localStorage.getItem(key)); return value ?? fallback; }
+ catch{ return fallback; }
+}
+function saveJSON(key,value){ localStorage.setItem(key,JSON.stringify(value)); }
+function safeText(value){ return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function memberKey(){ return String(member.passaporte || "sem-matricula").replace(/[^a-zA-Z0-9_-]/g,"_"); }
+function stateKey(){ return `rh_italia_ponto_estado_${memberKey()}`; }
+function historyKey(){ return `rh_italia_ponto_historico_${memberKey()}`; }
+function cooldownKey(){ return `rh_italia_ponto_bloqueio_${memberKey()}`; }
+function formatTime(ms){
+ const sec=Math.max(0,Math.floor(ms/1000)),h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
+ return [h,m,s].map(n=>String(n).padStart(2,"0")).join(":");
+}
+function formatCompact(ms){
+ const sec=Math.max(0,Math.floor(ms/1000)),h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60);
+ return `${String(h).padStart(2,"0")}h ${String(m).padStart(2,"0")}m`;
+}
+function timeOf(iso){ if(!iso)return "—"; const d=new Date(iso); return Number.isNaN(d.getTime())?"—":d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}); }
+function dateTime(iso){ if(!iso)return "—"; const d=new Date(iso); return Number.isNaN(d.getTime())?"—":d.toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}); }
+function startOfLocalDay(ts=Date.now()){
+ const d=new Date(ts);d.setHours(0,0,0,0);return d.getTime();
+}
+function getBreakMs(item, now=Date.now()){
+ return (item.pauses||[]).reduce((sum,p)=>sum+Math.max(0,(p.endAt??now)-p.startAt),0);
+}
+function getWorkMs(item, now=Date.now()){
+ const end=item.status==="active"?now:(item.status==="paused"?(item.pauseStartedAt||now):item.endedAt);
+ return Math.max(0,(end-item.startedAt)-getBreakMs(item,now));
+}
+function saveState(){ if(state) saveJSON(stateKey(),state); else localStorage.removeItem(stateKey()); }
+function loadState(){
+ const saved=readJSON(stateKey(),null);
+ if(saved && ["active","paused"].includes(saved.status) && Number.isFinite(saved.startedAt)) state=saved;
+ cooldownUntil=Number(readJSON(cooldownKey(),0))||0;
+ history=readJSON(historyKey(),[]);
+ if(!Array.isArray(history)) history=[];
+}
+function toast(title,message,kind="info"){
+ const node=document.createElement("div");node.className="toast"+(kind==="error"?" error":"");
+ node.innerHTML=`${kind==="error"?ICONS.info:ICONS.check}<div><strong>${safeText(title)}</strong><span>${safeText(message)}</span></div>`;
+  els.notificationArea.appendChild(node);setTimeout(()=>node.remove(),4200);
+}
+function updateButtons(){
+ const active=state?.status==="active",paused=state?.status==="paused",cooling=cooldownUntil>Date.now();
+ els.start.hidden=!!state;els.start.disabled=cooling;
+ els.pause.hidden=!active;els.resume.hidden=!paused;els.end.hidden=!state;
+ if(active){els.pause.innerHTML=ICONS.pause+" Pausar";els.end.innerHTML=ICONS.stop+" Encerrar";}
+ if(paused){els.resume.innerHTML=ICONS.rotate+" Retomar";els.end.innerHTML=ICONS.stop+" Encerrar";}
+}
+function updateStatus(){
+ const status=state?.status;
+ els.currentStatus.textContent=status==="active"?"Em jornada":status==="paused"?"Em pausa":"Disponível";
+ els.pauseCountLabel.textContent=`${state?.pauses?.length||0} pausa(s) nesta jornada`;
+ els.statusPill.textContent=status==="active"?"Em andamento":status==="paused"?"Em pausa":"Aguardando início";
+ els.statusPill.className="status-pill"+(status==="active"?" running":status==="paused"?" paused":"");
+ els.timerCaption.textContent=status==="active"?"Sua jornada está em andamento.":status==="paused"?"Sua jornada está pausada; o tempo de trabalho está congelado.":"Sua jornada ainda não foi iniciada.";
+}
+function renderSummary(){
+ const today=startOfLocalDay(),todayEnd=today+86400000,items=history.filter(x=>x.startedAt>=today&&x.startedAt<todayEnd);
+ let work=items.reduce((n,x)=>n+(x.workMs||0),0),pause=items.reduce((n,x)=>n+(x.pauseMs||0),0);
+ if(state && state.startedAt>=today&&state.startedAt<todayEnd){work+=getWorkMs(state);pause+=getBreakMs(state);}
+ els.workedToday.textContent=formatCompact(work);
+ els.pausedToday.textContent=formatCompact(pause);
+}
+function renderTimer(){
+ const now=Date.now();
+ els.workTimer.textContent=state?formatTime(getWorkMs(state,now)):"00:00:00";
+ if(state?.status==="paused"){
+  const activeBreak=now-(state.pauseStartedAt||now);
+  els.pauseClock.classList.add("visible");
+  els.pauseTimer.textContent=formatTime(activeBreak);
+ }else{
+  els.pauseClock.classList.remove("visible");
+  els.pauseTimer.textContent="00:00:00";
+ }
+ updateStatus();updateButtons();renderSummary();renderCooldown();
+}
+function renderCooldown(){
+ const remaining=Math.max(0,cooldownUntil-Date.now());
+ if(remaining>0){
+  els.cooldownBanner.classList.add("visible");
+  const seconds=Math.ceil(remaining/1000);
+  els.cooldownTime.textContent=`00:${String(seconds).padStart(2,"0")}`;
+  els.start.disabled=true;
+ }else{
+  els.cooldownBanner.classList.remove("visible");
+  els.start.disabled=false;
+  cooldownUntil=0;saveJSON(cooldownKey(),0);
+ }
+}
+function startPoint(){
+ if(state || cooldownUntil>Date.now())return;
+ const now=Date.now();
+ state={id:`local-${now}`,status:"active",startedAt:now,endedAt:null,pauseStartedAt:null,pauses:[]};
+ saveState();renderTimer();toast("Ponto iniciado","A Organização Itália registrou o início desta jornada.");
+}
+function pausePoint(){
+ if(!state || state.status!=="active")return;
+ state.status="paused";state.pauseStartedAt=Date.now();saveState();renderTimer();
+ toast("Ponto pausado","O cronômetro de jornada parou e o tempo de pausa começou.");
+}
+function resumePoint(){
+ if(!state || state.status!=="paused" || !state.pauseStartedAt)return;
+ const now=Date.now();state.pauses.push({startAt:state.pauseStartedAt,endAt:now});state.pauseStartedAt=null;state.status="active";
+ saveState();renderTimer();toast("Ponto retomado","A pausa foi registrada e a jornada voltou a contar.");
+}
+function openEndModal(){ if(state)els.modal.classList.add("open"); }
+function closeEndModal(){els.modal.classList.remove("open");}
+function endPoint(){
+ if(!state)return;
+ const now=Date.now();
+ if(state.status==="paused"&&state.pauseStartedAt){
+  state.pauses.push({startAt:state.pauseStartedAt,endAt:now});state.pauseStartedAt=null;
+ }
+ state.status="ended";state.endedAt=now;
+ const record={
+  id:state.id,startedAt:state.startedAt,endedAt:now,
+  workMs:getWorkMs({...state,status:"ended",endedAt:now},now),
+  pauseMs:getBreakMs({...state,status:"ended",endedAt:now},now),
+  pauses:state.pauses.length,memberName:member.nome||"Integrante",passaporte:member.passaporte||""
+ };
+ history.unshift(record);history=history.slice(0,120);saveJSON(historyKey(),history);
+ state=null;saveState();
+ cooldownUntil=Date.now()+COOLDOWN_MS;saveJSON(cooldownKey(),cooldownUntil);
+ closeEndModal();renderTimer();renderHistory();
+ toast("Jornada encerrada","Registro salvo neste navegador. Aguarde a liberação para iniciar novamente.");
+}
+function renderHistory(){
+ els.historyList.replaceChildren();
+ if(!history.length){
+  const empty=document.createElement("div");empty.className="history-empty";
+  empty.innerHTML=`${ICONS.history}<strong>Nenhum registro encontrado</strong><span>Suas jornadas encerradas aparecerão aqui.</span>`;
+  els.historyList.appendChild(empty);return;
+ }
+ const list=document.createElement("div");list.className="history-list";
+ for(const r of history){
+  const item=document.createElement("article");item.className="history-item";
+  const date=new Date(r.startedAt);
+  const dateLabel=Number.isNaN(date.getTime())?"Data indisponível":date.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"long",year:"numeric"});
+  item.innerHTML=`
+   <div class="history-head"><div class="history-date">${safeText(dateLabel)}</div><span class="history-status">ENCERRADO</span></div>
+   <div class="history-grid">
+    <div class="history-cell"><small>Entrada</small><strong>${safeText(timeOf(r.startedAt))}</strong></div>
+    <div class="history-cell"><small>Saída</small><strong>${safeText(timeOf(r.endedAt))}</strong></div>
+    <div class="history-cell"><small>Tempo ativo</small><strong>${safeText(formatTime(r.workMs))}</strong></div>
+    <div class="history-cell"><small>Tempo em pausa</small><strong>${safeText(formatTime(r.pauseMs))}</strong></div>
+   </div>
+   <div class="history-sub" style="margin-top:9px;color:#71829a;font-size:9px">${Number(r.pauses)||0} pausa(s) registrada(s)</div>`;
+  list.appendChild(item);
+ }
+ els.historyList.appendChild(list);
+}
+function openTab(which){
+ const point=which==="point";
+ els.pointTab.classList.toggle("active",point);els.historyTab.classList.toggle("active",!point);
+ els.pointTab.setAttribute("aria-selected",String(point));els.historyTab.setAttribute("aria-selected",String(!point));
+ els.pointContent.classList.toggle("active",point);els.historyContent.classList.toggle("active",!point);
+ if(!point)renderHistory();
+}
+function loadMember(){
+ const m=readSession();
+ if(m)member={...memberFallback,...m};
+ els.memberName.textContent=member.nome||"Integrante";
+ els.memberMatricula.textContent=member.passaporte||member.matricula||"—";
+ els.memberCargo.textContent=member.cargo||"Integrante";
+ const initial=String(member.nome||"I").trim().charAt(0).toUpperCase()||"I";
+ els.avatar.textContent=initial;
+ if(typeof member.avatar_base64==="string" && /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(member.avatar_base64)){
+  const img=document.createElement("img");img.src=member.avatar_base64;img.alt="Foto de perfil";els.avatar.replaceChildren(img);
+ }
+}
+function bindNavigation(){
+ document.querySelectorAll("[data-route]").forEach(btn=>btn.addEventListener("click",()=>{window.location.href=btn.dataset.route;}));
+ document.querySelectorAll(".bottom-item").forEach(a=>{
+  a.addEventListener("click",e=>{const href=a.getAttribute("href");if(!href)return;e.preventDefault();window.location.href=href;});
+ });
+}
+function init(){
+ loadMember();loadState();bindNavigation();
+ els.pointTab.addEventListener("click",()=>openTab("point"));
+ els.historyTab.addEventListener("click",()=>openTab("history"));
+ els.start.addEventListener("click",startPoint);
+ els.pause.addEventListener("click",pausePoint);
+ els.resume.addEventListener("click",resumePoint);
+ els.end.addEventListener("click",openEndModal);
+ els.cancelEnd.addEventListener("click",closeEndModal);
+ els.confirmEnd.addEventListener("click",endPoint);
+ els.modal.addEventListener("click",e=>{if(e.target===els.modal)closeEndModal();});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeEndModal();});
+ if(tickInterval)clearInterval(tickInterval);
+ tickInterval=setInterval(renderTimer,250);
+ renderTimer();renderHistory();
+}
+init();
+</script>
+</body>
+</html>

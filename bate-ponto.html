@@ -90,12 +90,26 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
  background:linear-gradient(145deg,rgba(16,29,50,.97),rgba(8,17,31,.98));
  box-shadow:var(--shadow)
 }
-.overview-card:after{
- content:"";position:absolute;z-index:-1;pointer-events:none;
- width:190px;height:190px;right:5px;top:-25px;opacity:.105;
- background-repeat:no-repeat;background-position:center;background-size:contain;
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%2354a6ff' stroke-width='5' stroke-linecap='round'%3E%3Ccircle cx='100' cy='100' r='78'/%3E%3Cpath d='M100 40v60l39 23M100 14v10M186 100h-10M100 186v-10M14 100h10'/%3E%3C/svg%3E")
+.clock-watermark{
+ position:absolute;z-index:0;pointer-events:none;user-select:none;
+ width:clamp(270px,34vw,365px);aspect-ratio:1;right:-72px;top:50%;
+ transform:translateY(-50%);opacity:.17;filter:drop-shadow(0 0 24px rgba(35,136,255,.14))
 }
+.clock-watermark svg{width:100%;height:100%;overflow:visible}
+.clock-watermark .outer-ring{stroke:url(#dialStroke);stroke-width:2.1;opacity:.75}
+.clock-watermark .inner-ring{stroke:#54a6ff;stroke-width:1;opacity:.42}
+.clock-watermark .face-ring{stroke:#54a6ff;stroke-width:1;stroke-dasharray:3 8;opacity:.42}
+.clock-watermark .ticks path{fill:none;stroke:#70b6ff;stroke-width:1.25;stroke-linecap:round;opacity:.65}
+.clock-watermark .ticks path.major{stroke-width:2.8;opacity:.9}
+.clock-watermark .hour-markers circle{fill:#7dc0ff;opacity:.85}
+.clock-watermark .hour-hand{stroke:#7fc2ff;stroke-width:5;stroke-linecap:round}
+.clock-watermark .minute-hand{stroke:#54a6ff;stroke-width:3.8;stroke-linecap:round}
+.clock-watermark .second-hand{stroke:#83c4ff;stroke-width:1.5;stroke-linecap:round;opacity:.65}
+.clock-watermark .hub-outer{fill:#0b1a2e;stroke:#78bbff;stroke-width:2}
+.clock-watermark .hub-inner{fill:#a8d4ff}
+.clock-watermark .inner-dash{stroke:#54a6ff;stroke-width:1;stroke-dasharray:1 7;opacity:.35}
+.overview-head,.summary-grid{position:relative;z-index:1}
+
 .overview-head{position:relative;z-index:1;max-width:620px}
 .overview-kicker{color:var(--blue-light);font-size:9px;font-weight:850;letter-spacing:1.8px}
 .overview-title{margin-top:8px;font-size:19px;font-weight:800;letter-spacing:-.4px}
@@ -252,7 +266,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
   justify-content:center;gap:6px;padding:7px 4px;border-radius:11px;
   color:#91a0b4;background:transparent;font-size:13px;font-weight:650;white-space:nowrap;text-decoration:none
  }
- .bottom-item svg{width:25px;height:25px}
+ .bottom-item svg{width:25px;height:25px;flex:0 0 25px}
  .bottom-item.active{color:var(--blue-light);background:rgba(35,136,255,.13)}
  .notification-area{top:77px}
 }
@@ -272,7 +286,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
  .actions{gap:7px}.action{min-width:0;flex:1;padding:0 11px;min-height:41px;font-size:10px}
  .history-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .bottom-nav{width:calc(100% - 20px);min-height:78px;padding:6px;gap:5px}
- .bottom-item{min-height:64px;font-size:12px}.bottom-item svg{width:23px;height:23px}
+ .bottom-item{min-height:64px;font-size:12px}.bottom-item svg{width:23px;height:23px;flex:0 0 23px}
 }
 @media(max-width:340px){
  .topbar{padding:0 9px}.brand-name{font-size:11px}.profile{max-width:63%}
@@ -283,14 +297,8 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
 
-/* AJUSTE VISUAL — RELÓGIO DE FUNDO E CONTROLES DO PONTO */
-.main{position:relative;isolation:isolate;overflow:hidden}
-.main:after{
- content:"";position:absolute;z-index:-1;pointer-events:none;
- width:390px;height:390px;right:-105px;top:105px;opacity:.105;
- background-repeat:no-repeat;background-position:center;background-size:contain;
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%2354a6ff' stroke-width='4.5' stroke-linecap='round'%3E%3Ccircle cx='100' cy='100' r='78'/%3E%3Cpath d='M100 40v60l39 23M100 14v10M186 100h-10M100 186v-10M14 100h10M57 27l-5-9M143 27l5-9M173 57l9-5M173 143l9 5M57 173l-5 9'/%3E%3C/svg%3E");
-}
+
+/* CRONÔMETRO E AÇÕES — ÁREA VERTICAL E BOTÕES NO ESTADO CORRETO */
 .action[hidden]{display:none!important}
 .actions{
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;
@@ -307,14 +315,14 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 .timer-caption{font-size:11px}
 .pause-clock{margin-top:14px}
 @media(max-width:900px){
- .main:after{width:320px;height:320px;right:-92px;top:135px;opacity:.10}
+ .clock-watermark{width:clamp(265px,66vw,330px);right:-76px;top:54%;opacity:.15}
  .timer-card{min-height:335px}
  .tab-content.active{min-height:290px;padding:23px 18px 25px}
  .timer-display{min-height:108px;font-size:clamp(52px,11vw,68px);padding:22px 0 8px}
  .actions{width:min(100%,410px);gap:9px;margin-top:25px}
 }
 @media(max-width:390px){
- .main:after{width:270px;height:270px;right:-93px;top:145px;opacity:.09}
+ .clock-watermark{width:275px;right:-83px;top:54%;opacity:.14}
  .timer-card{min-height:320px}
  .tab-content.active{min-height:278px;padding:20px 14px 22px}
  .timer-display{min-height:100px;font-size:clamp(48px,13vw,58px);letter-spacing:-2px}
@@ -323,7 +331,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
  #startButton:not([hidden]){width:min(210px,100%)}
 }
 @media(max-width:340px){
- .main:after{width:230px;height:230px;right:-85px;top:150px}
+ .clock-watermark{width:235px;right:-79px;top:53%}
  .timer-display{font-size:46px;letter-spacing:-2px}
  .action{font-size:9px;gap:5px}
 }
@@ -349,21 +357,54 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 
 <aside class="sidebar">
  <div class="nav-label">MENU PRINCIPAL</div>
- <button class="nav-item" type="button" data-route="painel.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Painel</button>
- <button class="nav-item active" type="button" aria-current="page"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Ponto</button>
- <button class="nav-item" type="button" data-route="equipe.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Equipe</button>
+ <button class="nav-item" type="button" data-route="painel.html"><span class="nav-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Painel</button>
+ <button class="nav-item active" type="button" aria-current="page"><span class="nav-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Ponto</button>
+ <button class="nav-item" type="button" data-route="equipe.html"><span class="nav-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Equipe</button>
  <div class="sidebar-bottom">
   <div class="nav-label">ORGANIZAÇÃO ITÁLIA</div>
  </div>
 </aside>
 
 <main class="main">
+ <div class="cooldown-slot" id="cooldownSlot">
+  <div class="cooldown-banner" id="cooldownBanner" role="status" aria-live="polite">
+   <div class="cooldown-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg></div>
+   <div class="cooldown-copy">
+    <div class="cooldown-title">Aguarde para iniciar um novo ponto</div>
+    <div class="cooldown-text">A Organização Itália exige um intervalo entre jornadas. O botão será liberado ao final da contagem.</div>
+   </div>
+   <div class="cooldown-time" id="cooldownTime">00:15</div>
+  </div>
+ </div>
  <section class="page-heading">
   <h1>Controle de ponto</h1>
   <p>Gerencie sua jornada e consulte seus registros na Organização Itália.</p>
  </section>
 
  <section class="overview-card" aria-labelledby="overviewTitle">
+  <div class="clock-watermark"><svg viewBox="0 0 320 320" aria-hidden="true" focusable="false">
+ <defs>
+  <radialGradient id="dialGlow"><stop offset="0" stop-color="#54a6ff" stop-opacity=".13"/><stop offset=".72" stop-color="#2388ff" stop-opacity=".035"/><stop offset="1" stop-color="#2388ff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="dialStroke" x1="25" y1="25" x2="290" y2="290"><stop stop-color="#78bbff"/><stop offset="1" stop-color="#2388ff"/></linearGradient>
+ </defs>
+ <circle cx="160" cy="160" r="158" fill="url(#dialGlow)"/>
+ <circle cx="160" cy="160" r="151" class="outer-ring"/>
+ <circle cx="160" cy="160" r="145" class="inner-ring"/>
+ <circle cx="160" cy="160" r="116" class="face-ring"/>
+ <g class="ticks"><path d="M160.0 39.0L160.0 19.0" class="major"/><path d="M173.4 32.7L174.2 24.7" class="minor"/><path d="M186.6 34.8L188.3 27.0" class="minor"/><path d="M199.6 38.3L202.0 30.7" class="minor"/><path d="M212.1 43.1L215.3 35.8" class="minor"/><path d="M220.5 55.2L230.5 37.9" class="major"/><path d="M235.2 56.4L239.9 50.0" class="minor"/><path d="M245.6 64.9L251.0 58.9" class="minor"/><path d="M255.1 74.4L261.1 69.0" class="minor"/><path d="M263.6 84.8L270.0 80.1" class="minor"/><path d="M264.8 99.5L282.1 89.5" class="major"/><path d="M276.9 107.9L284.2 104.7" class="minor"/><path d="M281.7 120.4L289.3 118.0" class="minor"/><path d="M285.2 133.4L293.0 131.7" class="minor"/><path d="M287.3 146.6L295.3 145.8" class="minor"/><path d="M281.0 160.0L301.0 160.0" class="major"/><path d="M287.3 173.4L295.3 174.2" class="minor"/><path d="M285.2 186.6L293.0 188.3" class="minor"/><path d="M281.7 199.6L289.3 202.0" class="minor"/><path d="M276.9 212.1L284.2 215.3" class="minor"/><path d="M264.8 220.5L282.1 230.5" class="major"/><path d="M263.6 235.2L270.0 239.9" class="minor"/><path d="M255.1 245.6L261.1 251.0" class="minor"/><path d="M245.6 255.1L251.0 261.1" class="minor"/><path d="M235.2 263.6L239.9 270.0" class="minor"/><path d="M220.5 264.8L230.5 282.1" class="major"/><path d="M212.1 276.9L215.3 284.2" class="minor"/><path d="M199.6 281.7L202.0 289.3" class="minor"/><path d="M186.6 285.2L188.3 293.0" class="minor"/><path d="M173.4 287.3L174.2 295.3" class="minor"/><path d="M160.0 281.0L160.0 301.0" class="major"/><path d="M146.6 287.3L145.8 295.3" class="minor"/><path d="M133.4 285.2L131.7 293.0" class="minor"/><path d="M120.4 281.7L118.0 289.3" class="minor"/><path d="M107.9 276.9L104.7 284.2" class="minor"/><path d="M99.5 264.8L89.5 282.1" class="major"/><path d="M84.8 263.6L80.1 270.0" class="minor"/><path d="M74.4 255.1L69.0 261.1" class="minor"/><path d="M64.9 245.6L58.9 251.0" class="minor"/><path d="M56.4 235.2L50.0 239.9" class="minor"/><path d="M55.2 220.5L37.9 230.5" class="major"/><path d="M43.1 212.1L35.8 215.3" class="minor"/><path d="M38.3 199.6L30.7 202.0" class="minor"/><path d="M34.8 186.6L27.0 188.3" class="minor"/><path d="M32.7 173.4L24.7 174.2" class="minor"/><path d="M39.0 160.0L19.0 160.0" class="major"/><path d="M32.7 146.6L24.7 145.8" class="minor"/><path d="M34.8 133.4L27.0 131.7" class="minor"/><path d="M38.3 120.4L30.7 118.0" class="minor"/><path d="M43.1 107.9L35.8 104.7" class="minor"/><path d="M55.2 99.5L37.9 89.5" class="major"/><path d="M56.4 84.8L50.0 80.1" class="minor"/><path d="M64.9 74.4L58.9 69.0" class="minor"/><path d="M74.4 64.9L69.0 58.9" class="minor"/><path d="M84.8 56.4L80.1 50.0" class="minor"/><path d="M99.5 55.2L89.5 37.9" class="major"/><path d="M107.9 43.1L104.7 35.8" class="minor"/><path d="M120.4 38.3L118.0 30.7" class="minor"/><path d="M133.4 34.8L131.7 27.0" class="minor"/><path d="M146.6 32.7L145.8 24.7" class="minor"/></g>
+ <g class="hour-markers">
+  <circle cx="160" cy="52" r="3.2"/><circle cx="268" cy="160" r="3.2"/>
+  <circle cx="160" cy="268" r="3.2"/><circle cx="52" cy="160" r="3.2"/>
+ </g>
+ <g class="hands">
+  <path d="M160 160L160 82" class="hour-hand"/>
+  <path d="M160 160L218 126" class="minute-hand"/>
+  <path d="M160 185L160 55" class="second-hand"/>
+  <circle cx="160" cy="160" r="8" class="hub-outer"/>
+  <circle cx="160" cy="160" r="3.2" class="hub-inner"/>
+ </g>
+ <circle cx="160" cy="160" r="105" class="inner-dash"/>
+</svg></div>
   <div class="overview-head">
    <div class="overview-kicker">ORGANIZAÇÃO ITÁLIA · FREQUÊNCIA</div>
    <h2 class="overview-title" id="overviewTitle">Controle de jornada</h2>
@@ -371,17 +412,17 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
   </div>
   <div class="summary-grid">
    <div class="summary-card">
-    <div class="summary-top"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> <span>Trabalhado hoje</span></div>
+    <div class="summary-top"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M9 14l2 2 4-4"/></svg> <span>Trabalhado hoje</span></div>
     <div class="summary-value" id="workedToday">00h 00m</div>
     <div class="summary-note">Tempo contabilizado</div>
    </div>
    <div class="summary-card">
-    <div class="summary-top"><svg viewBox="0 0 24 24"><path d="M8 5h3v14H8zM15 5h3v14h-3z"/></svg> <span>Tempo em pausas</span></div>
+    <div class="summary-top"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5h3v14H8zM15 5h3v14h-3z"/></svg> <span>Tempo em pausas</span></div>
     <div class="summary-value" id="pausedToday">00h 00m</div>
     <div class="summary-note">Intervalos registrados</div>
    </div>
    <div class="summary-card">
-    <div class="summary-top"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg> <span>Situação atual</span></div>
+    <div class="summary-top"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg> <span>Situação atual</span></div>
     <div class="summary-value" id="currentStatus">Disponível</div>
     <div class="summary-note" id="pauseCountLabel">0 pausas nesta jornada</div>
    </div>
@@ -403,16 +444,32 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
    <div class="timer-caption" id="timerCaption">Sua jornada ainda não foi iniciada.</div>
    <div class="pause-clock" id="pauseClock"><span>Tempo de pausa</span><strong id="pauseTimer">00:00:00</strong></div>
    <div class="actions" id="actions">
-    <button class="action action-start" id="startButton" type="button"><svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></svg> Iniciar</button>
-    <button class="action action-pause" id="pauseButton" type="button" hidden><svg viewBox="0 0 24 24"><path d="M8 5h3v14H8zM15 5h3v14h-3z"/></svg> Pausar</button>
-    <button class="action action-resume" id="resumeButton" type="button" hidden><svg viewBox="0 0 24 24"><path d="M20 7v5h-5"/><path d="M20 12a8 8 0 1 0 2 5"/></svg> Retomar</button>
-    <button class="action action-end" id="endButton" type="button" hidden><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg> Encerrar</button>
+    <button class="action action-start" id="startButton" type="button"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 5 11 7-11 7z"/></svg> Iniciar</button>
+    <button class="action action-pause" id="pauseButton" type="button" hidden><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5h3v14H8zM15 5h3v14h-3z"/></svg> Pausar</button>
+    <button class="action action-resume" id="resumeButton" type="button" hidden><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 7v5h-5"/><path d="M20 12a8 8 0 1 0 2 5"/></svg> Retomar</button>
+    <button class="action action-end" id="endButton" type="button" hidden><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/></svg> Encerrar</button>
    </div>
   </section>
 
   <section class="tab-content" id="historyContent" role="tabpanel">
-   <div class="history-heading">
-    <div><h2>Meu histórico</h2><p class="history-sub">Jornadas encerradas e pausas registradas neste navegador.</p></div>
+   <div class="history-search-card">
+    <div class="history-heading">
+     <div><h2>Consultar histórico</h2><p class="history-sub">Escolha o período que deseja consultar.</p></div>
+    </div>
+    <div class="history-date-fields">
+     <label class="date-field">De<input type="date" id="historyFrom" autocomplete="off"></label>
+     <label class="date-field">Até<input type="date" id="historyTo" autocomplete="off"></label>
+    </div>
+    <div class="history-search-actions">
+     <button type="button" class="history-search-button" id="searchHistory"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg> Buscar registros</button>
+     <span id="historyFeedback" class="history-feedback">Informe as datas para consultar.</span>
+    </div>
+   </div>
+
+   <div class="history-export-card">
+    <div class="export-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg></div>
+    <div class="export-copy"><strong>Guardar meu histórico</strong><span>Exporte ou compartilhe os resultados encontrados.</span></div>
+    <button type="button" class="export-button" id="exportHistory" disabled><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg> Exportar</button>
    </div>
    <div id="historyList"></div>
   </section>
@@ -420,25 +477,16 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 </main>
 
 <nav class="bottom-nav" aria-label="Navegação principal">
- <a class="bottom-item" href="painel.html"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Painel</span></a>
- <a class="bottom-item active" href="bate-ponto.html" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Ponto</span></a>
- <a class="bottom-item" href="equipe.html"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Equipe</span></a>
+ <a class="bottom-item" href="painel.html"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Painel</span></a>
+ <a class="bottom-item active" href="bate-ponto.html" aria-current="page"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Ponto</span></a>
+ <a class="bottom-item" href="equipe.html"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Equipe</span></a>
 </nav>
 </div>
 
-<div class="notification-area" id="notificationArea" aria-live="polite">
- <div class="cooldown-banner" id="cooldownBanner" role="status" aria-live="polite">
-  <div class="cooldown-icon"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg></div>
-  <div class="cooldown-copy">
-   <div class="cooldown-title">Aguarde para iniciar um novo ponto</div>
-   <div class="cooldown-text">A Organização Itália exige um intervalo entre jornadas. O botão será liberado ao final da contagem.</div>
-  </div>
-  <div class="cooldown-time" id="cooldownTime">00:15</div>
- </div>
-</div>
+<div class="notification-area" id="notificationArea" aria-live="polite"></div>
 <div class="modal" id="endModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
  <div class="modal-box">
-  <div class="modal-icon"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></div>
+  <div class="modal-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></div>
   <h2 class="modal-title" id="modalTitle">Encerrar jornada?</h2>
   <p class="modal-text">Tem certeza de que deseja encerrar seu ponto? O tempo trabalhado e as pausas desta jornada serão registrados no histórico.</p>
   <div class="modal-actions">
@@ -446,8 +494,9 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
    <button class="modal-btn modal-confirm" id="confirmEnd" type="button">Sim, encerrar</button>
   </div>
  </div>
-   </div>
-   <script>
+</div>
+
+ <script>
 "use strict";
 
 /*
@@ -456,23 +505,14 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
  * A sincronização oficial com Cloudflare D1 depende das rotas seguras
  * do Worker; não gravar o ponto oficial apenas no navegador.
  */
-const COOLDOWN_MS = 15 * 1000;
+const COOLDOWN_MS = 15 * 1000; // Teste; depois substituir pelo intervalo oficial.
 const SESSION_KEY = "rh_italia_sessao";
 const memberFallback = { nome: "Integrante", passaporte: "—", cargo: "Membro" };
 
 const ICONS = {
- home: `<svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>`,
- clock: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
- users: `<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
- pause: `<svg viewBox="0 0 24 24"><path d="M8 5h3v14H8zM15 5h3v14h-3z"/></svg>`,
- play: `<svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></svg>`,
- stop: `<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`,
- rotate: `<svg viewBox="0 0 24 24"><path d="M20 7v5h-5"/><path d="M20 12a8 8 0 1 0 2 5"/></svg>`,
- history: `<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>`,
- lock: `<svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>`,
- activity: `<svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>`,
- check: `<svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>`,
- info: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>`
+ home: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>`, clock: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`, users: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>`, pause: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5h3v14H8zM15 5h3v14h-3z"/></svg>`,
+ play: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 5 11 7-11 7z"/></svg>`, stop: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`, rotate: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 7v5h-5"/><path d="M20 12a8 8 0 1 0 2 5"/></svg>`, history: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>`,
+ lock: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>`, activity: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>`, check: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12 4 4L19 6"/></svg>`, info: `<svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>`
 };
 
 const $ = id => document.getElementById(id);
@@ -482,15 +522,19 @@ const els = {
  pauseCountLabel:$("pauseCountLabel"), workTimer:$("workTimer"), timerCaption:$("timerCaption"),
  statusPill:$("statusPill"), pauseClock:$("pauseClock"), pauseTimer:$("pauseTimer"),
  start:$("startButton"), pause:$("pauseButton"), resume:$("resumeButton"), end:$("endButton"),
+ cooldownSlot:$("cooldownSlot"),
  cooldownBanner:$("cooldownBanner"), cooldownTime:$("cooldownTime"), notificationArea:$("notificationArea"),
  pointTab:$("tabPoint"), historyTab:$("tabHistory"), pointContent:$("pointContent"),
  historyContent:$("historyContent"), historyList:$("historyList"), modal:$("endModal"),
+ historyFrom:$("historyFrom"), historyTo:$("historyTo"), searchHistory:$("searchHistory"), historyFeedback:$("historyFeedback"), exportHistory:$("exportHistory"),
  cancelEnd:$("cancelEnd"), confirmEnd:$("confirmEnd")
 };
 
 let member = memberFallback;
 let state = null;
 let history = [];
+let filteredHistory = [];
+let historyWasQueried = false;
 let cooldownUntil = 0;
 let tickInterval = null;
 
@@ -526,7 +570,9 @@ function startOfLocalDay(ts=Date.now()){
  const d=new Date(ts);d.setHours(0,0,0,0);return d.getTime();
 }
 function getBreakMs(item, now=Date.now()){
- return (item.pauses||[]).reduce((sum,p)=>sum+Math.max(0,(p.endAt??now)-p.startAt),0);
+ const completed=(item.pauses||[]).reduce((sum,p)=>sum+Math.max(0,(p.endAt??now)-p.startAt),0);
+ const activePause=item.status==="paused"&&item.pauseStartedAt?Math.max(0,now-item.pauseStartedAt):0;
+ return completed+activePause;
 }
 function getWorkMs(item, now=Date.now()){
  const end=item.status==="active"?now:(item.status==="paused"?(item.pauseStartedAt||now):item.endedAt);
@@ -584,12 +630,14 @@ function renderTimer(){
 function renderCooldown(){
  const remaining=Math.max(0,cooldownUntil-Date.now());
  if(remaining>0){
+  els.cooldownSlot.classList.add("visible");
   els.cooldownBanner.classList.add("visible");
   const seconds=Math.ceil(remaining/1000);
   els.cooldownTime.textContent=`00:${String(seconds).padStart(2,"0")}`;
   els.start.disabled=true;
  }else{
   els.cooldownBanner.classList.remove("visible");
+  els.cooldownSlot.classList.remove("visible");
   els.start.disabled=false;
   cooldownUntil=0;saveJSON(cooldownKey(),0);
  }
@@ -626,20 +674,52 @@ function endPoint(){
   pauses:state.pauses.length,memberName:member.nome||"Integrante",passaporte:member.passaporte||""
  };
  history.unshift(record);history=history.slice(0,120);saveJSON(historyKey(),history);
+ filteredHistory=[];historyWasQueried=false;els.exportHistory.disabled=true;
+ els.historyFeedback.textContent="Faça uma nova busca para incluir a jornada recém-encerrada.";
  state=null;saveState();
  cooldownUntil=Date.now()+COOLDOWN_MS;saveJSON(cooldownKey(),cooldownUntil);
  closeEndModal();renderTimer();renderHistory();
  toast("Jornada encerrada","Registro salvo neste navegador. Aguarde a liberação para iniciar novamente.");
 }
+function parseDateInput(value, endOfDay=false){
+ if(!value)return null;
+ const [year,month,day]=value.split("-").map(Number);
+ if(!year||!month||!day)return null;
+ return endOfDay?new Date(year,month-1,day,23,59,59,999).getTime():new Date(year,month-1,day,0,0,0,0).getTime();
+}
+function consultarHistorico(){
+ const fromValue=els.historyFrom.value,toValue=els.historyTo.value;
+ const from=parseDateInput(fromValue,false),to=parseDateInput(toValue,true);
+ if(from===null||to===null){
+  els.historyFeedback.textContent="Preencha as duas datas para realizar a busca.";
+  toast("Período incompleto","Informe a data inicial e a data final.","error");
+  return;
+ }
+ if(from>to){
+  els.historyFeedback.textContent="A data inicial não pode ser posterior à data final.";
+  toast("Período inválido","Confira a ordem das datas informadas.","error");
+  return;
+ }
+ filteredHistory=history.filter(r=>Number(r.startedAt)>=from&&Number(r.startedAt)<=to);
+ historyWasQueried=true;
+ els.exportHistory.disabled=filteredHistory.length===0;
+ els.historyFeedback.textContent=`${filteredHistory.length} registro(s) encontrado(s) neste período.`;
+ renderHistory();
+}
 function renderHistory(){
  els.historyList.replaceChildren();
- if(!history.length){
+ if(!historyWasQueried){
   const empty=document.createElement("div");empty.className="history-empty";
-  empty.innerHTML=`${ICONS.history}<strong>Nenhum registro encontrado</strong><span>Suas jornadas encerradas aparecerão aqui.</span>`;
+  empty.innerHTML=`${ICONS.history}<strong>Selecione um período</strong><span>Escolha as datas em “De” e “Até” e toque em Buscar registros.</span>`;
+  els.historyList.appendChild(empty);return;
+ }
+ if(!filteredHistory.length){
+  const empty=document.createElement("div");empty.className="history-empty";
+  empty.innerHTML=`${ICONS.history}<strong>Nenhum registro encontrado</strong><span>Não há jornadas encerradas no período selecionado.</span>`;
   els.historyList.appendChild(empty);return;
  }
  const list=document.createElement("div");list.className="history-list";
- for(const r of history){
+ for(const r of filteredHistory){
   const item=document.createElement("article");item.className="history-item";
   const date=new Date(r.startedAt);
   const dateLabel=Number.isNaN(date.getTime())?"Data indisponível":date.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"long",year:"numeric"});
@@ -655,6 +735,49 @@ function renderHistory(){
   list.appendChild(item);
  }
  els.historyList.appendChild(list);
+}
+function csvCell(value){
+ const text=String(value??"");
+ return `"${text.replace(/"/g,'""')}"`;
+}
+async function exportarHistorico(){
+ if(!historyWasQueried||!filteredHistory.length){
+  toast("Nada para exportar","Faça uma busca com registros antes de exportar.","error");
+  return;
+ }
+ const rows=[
+  ["Organização Itália — Histórico de ponto"],
+  ["Integrante",member.nome||"Integrante"],
+  ["Matrícula",member.passaporte||member.matricula||""],
+  [],
+  ["Data","Entrada","Saída","Tempo trabalhado","Tempo em pausa","Quantidade de pausas"]
+ ];
+ for(const r of filteredHistory){
+  rows.push([
+   new Date(r.startedAt).toLocaleDateString("pt-BR"),
+   timeOf(r.startedAt),timeOf(r.endedAt),formatTime(r.workMs),formatTime(r.pauseMs),Number(r.pauses)||0
+  ]);
+ }
+ const csv="\uFEFF"+rows.map(row=>row.map(csvCell).join(";")).join("\r\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+ const stamp=new Date().toISOString().slice(0,10);
+ const filename=`historico-ponto-italia-${stamp}.csv`;
+ try{
+  const file=new File([blob],filename,{type:"text/csv;charset=utf-8"});
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:"Histórico de ponto — Organização Itália",text:"Histórico de ponto exportado do RH Itália."});
+   toast("Histórico compartilhado","Escolha o aplicativo para guardar ou enviar seu arquivo.");
+   return;
+  }
+ }catch(error){
+  if(error&&error.name==="AbortError")return;
+  console.warn("Compartilhamento de arquivo indisponível; usando download.",error);
+ }
+ const url=URL.createObjectURL(blob),link=document.createElement("a");
+ link.href=url;link.download=filename;link.style.display="none";
+ document.body.appendChild(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+ toast("Arquivo exportado","O CSV foi baixado. Você pode compartilhar pelo gerenciador de arquivos.");
 }
 function openTab(which){
  const point=which==="point";
@@ -685,6 +808,8 @@ function init(){
  loadMember();loadState();bindNavigation();
  els.pointTab.addEventListener("click",()=>openTab("point"));
  els.historyTab.addEventListener("click",()=>openTab("history"));
+ els.searchHistory.addEventListener("click",consultarHistorico);
+ els.exportHistory.addEventListener("click",exportarHistorico);
  els.start.addEventListener("click",startPoint);
  els.pause.addEventListener("click",pausePoint);
  els.resume.addEventListener("click",resumePoint);

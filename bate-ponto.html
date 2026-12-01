@@ -75,22 +75,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 .sidebar-bottom{margin-top:auto;padding-top:13px;border-top:1px solid var(--border)}
 
 
-/* RELÓGIO DECORATIVO — ocupa a lateral da página, sem competir com o conteúdo */
-.clock-background{
-  position:fixed;z-index:0;pointer-events:none;user-select:none;
-  width:clamp(390px,52vw,650px);aspect-ratio:1;
-  right:clamp(-210px,-10vw,-95px);top:25vh;
-  opacity:.115;filter:drop-shadow(0 0 30px rgba(35,136,255,.13))
-}
-.clock-background svg{width:100%;height:100%;overflow:visible}
 .main{position:relative;z-index:1}
-.overview-card,.timer-card{position:relative;z-index:1}
-@media(max-width:900px){
-  .clock-background{position:fixed;width:clamp(390px,88vw,520px);right:-165px;top:28vh;opacity:.105}
-}
-@media(max-width:390px){
-  .clock-background{width:410px;right:-190px;top:29vh;opacity:.095}
-}
 
 /* CONTEÚDO */
 .main{
@@ -111,9 +96,10 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 .clock-watermark{
  position:absolute;z-index:0;pointer-events:none;user-select:none;
  width:clamp(270px,34vw,365px);aspect-ratio:1;right:-72px;top:50%;
+ max-width:75%;overflow:hidden;
  transform:translateY(-50%);opacity:.17;filter:drop-shadow(0 0 24px rgba(35,136,255,.14))
 }
-.clock-watermark svg{width:100%;height:100%;overflow:visible}
+.clock-watermark svg{display:block;width:100%;height:100%;overflow:hidden}
 .clock-watermark .outer-ring{stroke:url(#dialStroke);stroke-width:2.1;opacity:.75}
 .clock-watermark .inner-ring{stroke:#54a6ff;stroke-width:1;opacity:.42}
 .clock-watermark .face-ring{stroke:#54a6ff;stroke-width:1;stroke-dasharray:3 8;opacity:.42}
@@ -478,12 +464,34 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
  <button class="nav-item active" type="button" aria-current="page"><span class="nav-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Ponto</button>
  <button class="nav-item" type="button" data-route="equipe.html"><span class="nav-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Equipe</button>
  <div class="sidebar-bottom">
-  <div class="nav-label">ORGANIZAÇÃO ITÁLIA</div>
+    <div class="nav-label">ORGANIZAÇÃO ITÁLIA</div>
  </div>
 </aside>
 
 <main class="main">
- <div class="clock-background"><svg viewBox="0 0 320 320" aria-hidden="true" focusable="false">
+ 
+ <div class="cooldown-slot" id="cooldownSlot">
+  <div class="cooldown-banner" id="cooldownBanner" role="status" aria-live="polite">
+   <div class="cooldown-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg></div>
+   <div class="cooldown-copy">
+    <div class="cooldown-title">Aguarde para iniciar um novo ponto</div>
+    <div class="cooldown-text">A Organização Itália exige um intervalo entre jornadas. O botão será liberado ao final da contagem.</div>
+   </div>
+   <div class="cooldown-time" id="cooldownTime">00:15</div>
+  </div>
+ </div>
+ <section class="page-heading">
+  <h1>Controle de ponto</h1>
+  <p>Gerencie sua jornada e consulte seus registros na Organização Itália.</p>
+ </section>
+
+ <section class="overview-card" aria-labelledby="overviewTitle">
+  <div class="overview-head">
+   <div class="overview-kicker">ORGANIZAÇÃO ITÁLIA · FREQUÊNCIA</div>
+   <h2 class="overview-title" id="overviewTitle">Controle de jornada</h2>
+   <p class="overview-description">Acompanhe seu tempo de trabalho, suas pausas e a situação atual do seu ponto.</p>
+  </div>
+  <div class="clock-watermark"><svg viewBox="0 0 320 320" aria-hidden="true" focusable="false">
  <defs>
   <radialGradient id="dialGlow"><stop offset="0" stop-color="#54a6ff" stop-opacity=".13"/><stop offset=".72" stop-color="#2388ff" stop-opacity=".035"/><stop offset="1" stop-color="#2388ff" stop-opacity="0"/></radialGradient>
   <linearGradient id="dialStroke" x1="25" y1="25" x2="290" y2="290"><stop stop-color="#78bbff"/><stop offset="1" stop-color="#2388ff"/></linearGradient>
@@ -506,28 +514,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
  </g>
  <circle cx="160" cy="160" r="105" class="inner-dash"/>
 </svg></div>
- <div class="cooldown-slot" id="cooldownSlot">
-  <div class="cooldown-banner" id="cooldownBanner" role="status" aria-live="polite">
-   <div class="cooldown-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg></div>
-   <div class="cooldown-copy">
-    <div class="cooldown-title">Aguarde para iniciar um novo ponto</div>
-    <div class="cooldown-text">A Organização Itália exige um intervalo entre jornadas. O botão será liberado ao final da contagem.</div>
-   </div>
-   <div class="cooldown-time" id="cooldownTime">00:15</div>
-  </div>
- </div>
- <section class="page-heading">
-  <h1>Controle de ponto</h1>
-  <p>Gerencie sua jornada e consulte seus registros na Organização Itália.</p>
- </section>
-
- <section class="overview-card" aria-labelledby="overviewTitle">
-  <div class="overview-head">
-   <div class="overview-kicker">ORGANIZAÇÃO ITÁLIA · FREQUÊNCIA</div>
-   <h2 class="overview-title" id="overviewTitle">Controle de jornada</h2>
-   <p class="overview-description">Acompanhe seu tempo de trabalho, suas pausas e a situação atual do seu ponto.</p>
-  </div>
-  <div class="summary-grid">
+ <div class="summary-grid">
    <div class="summary-card">
     <div class="summary-top"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M9 14l2 2 4-4"/></svg> <span>Trabalhado hoje</span></div>
     <div class="summary-value" id="workedToday">00h 00m</div>
@@ -613,7 +600,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
  </div>
 </div>
 
- <script>
+<script>
 "use strict";
 
 /*
@@ -710,7 +697,7 @@ function toast(title,message,kind="info"){
 }
 function updateButtons(){
  const active=state?.status==="active",paused=state?.status==="paused",cooling=cooldownUntil>Date.now();
- els.start.hidden=!!state;els.start.disabled=!!state||cooling;
+                                                       els.start.hidden=!!state;els.start.disabled=!!state||cooling;
  els.pause.hidden=!active;els.resume.hidden=!paused;els.end.hidden=!state;
  els.pause.disabled=!active;els.resume.disabled=!paused;els.end.disabled=!state;
  if(active){els.pause.innerHTML=ICONS.pause+" Pausar";els.end.innerHTML=ICONS.stop+" Encerrar";}

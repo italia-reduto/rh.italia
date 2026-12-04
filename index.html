@@ -14,7 +14,9 @@
   --blue2:#54a6ff;--text:#f3f6fc;--muted:#8795aa;
   --border:rgba(130,160,200,.15);--green:#31d18b;--danger:#ff5364;
 }
-*{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+a,button,label,summary,input[type=checkbox]{outline:none}
+button:focus,a:focus,label:focus{outline:none}
 html{scroll-behavior:smooth}
 body{
   min-height:100vh;font-family:Inter,Arial,sans-serif;color:var(--text);
@@ -188,46 +190,28 @@ footer{border-top:1px solid var(--border);padding:20px 0}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 
-/* TERMOS, POLÍTICAS E DIRETRIZES DA ORGANIZAÇÃO ITÁLIA */
-.legal-section{
-  max-width:980px;margin:20px auto 68px;padding:28px;
-  border:1px solid var(--border);border-radius:18px;
-  background:linear-gradient(145deg,rgba(11,20,37,.82),rgba(7,14,26,.78));
-}
-.legal-heading{margin-bottom:22px}
-.legal-kicker{color:var(--blue2);font-size:10px;font-weight:900;letter-spacing:2px}
-.legal-heading h2{margin-top:9px;font-size:clamp(21px,3vw,28px);font-weight:900;letter-spacing:-.6px}
-.legal-heading p{max-width:760px;margin-top:9px;color:var(--muted);font-size:12px;line-height:1.75}
-.legal-updated{display:inline-block;margin-top:12px;color:#71839d;font-size:10px}
-.legal-section details{
-  margin-top:9px;padding:16px 18px;border:1px solid var(--border);
-  border-radius:11px;background:rgba(5,12,23,.62)
-}
-.legal-section summary{
-  position:relative;cursor:pointer;list-style:none;padding-right:24px;
-  color:#e5edf9;font-size:12px;font-weight:800
-}
-.legal-section summary::-webkit-details-marker{display:none}
-.legal-section summary::after{
-  content:"+";position:absolute;right:0;top:-3px;color:var(--blue2);
-  font-size:20px;font-weight:500
-}
-.legal-section details[open] summary::after{content:"−"}
-.legal-copy{margin-top:13px;color:var(--muted);font-size:11px;line-height:1.85}
-.legal-copy p+p{margin-top:9px}
-.legal-copy ul{padding-left:18px;margin:8px 0}
-.legal-copy li{margin:4px 0}
-.legal-note{
-  margin-top:16px;padding:13px 15px;border-left:2px solid var(--blue);
-  background:rgba(35,136,255,.07);border-radius:0 8px 8px 0;
-  color:#aebbd0;font-size:10px;line-height:1.7
-}
-@media(max-width:760px){
-  .legal-section{margin:8px auto 42px;padding:20px 16px;border-radius:15px}
-  .legal-section details{padding:14px}
-  .legal-section summary{font-size:11px}
-  .legal-copy{font-size:10px}
-}
+/* TERMOS DE SERVIÇO (checkbox + janela) */
+.terms-row{margin:0 0 18px;font-size:11px}
+.terms-label{display:flex;align-items:flex-start;gap:9px;color:#aab6c8;line-height:1.5;cursor:pointer}
+.terms-label input{accent-color:var(--blue);width:17px;height:17px;flex:0 0 17px;margin-top:1px}
+.terms-label a{color:var(--blue2);text-decoration:underline;text-underline-offset:3px;font-weight:700}
+.terms-label a:hover{color:#fff}
+.modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,14,.8);backdrop-filter:blur(6px)}
+.modal.open{display:flex}
+.modal-box{width:min(100%,560px);max-height:85vh;max-height:85dvh;display:flex;flex-direction:column;background:linear-gradient(145deg,#0d192c,#070f1d);border:1px solid rgba(84,166,255,.25);border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.5),0 0 55px rgba(35,136,255,.08)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 22px 14px;border-bottom:1px solid var(--border)}
+.modal-head h2{font-size:17px;font-weight:900}
+.modal-close{width:34px;height:34px;display:grid;place-items:center;color:#8fa0b8;background:rgba(35,136,255,.08);border:0;border-radius:9px;font-size:18px}
+.modal-body{padding:16px 22px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.modal-body h3{margin-top:14px;color:#e5edf9;font-size:12px;font-weight:800}
+.modal-body h3:first-child{margin-top:0}
+.modal-body p{margin-top:4px;color:var(--muted);font-size:11.5px;line-height:1.7}
+.modal-note{margin-top:16px;padding:11px 13px;border-left:2px solid var(--blue);background:rgba(35,136,255,.07);border-radius:0 8px 8px 0;color:#aebbd0;font-size:10.5px;line-height:1.6}
+.modal-date{margin-top:12px;color:#71839d;font-size:10px}
+.modal-foot{display:flex;gap:10px;padding:14px 22px 18px;border-top:1px solid var(--border)}
+.modal-foot button{flex:1;height:46px;border:0;border-radius:10px;font-size:11px;font-weight:900;letter-spacing:1px;color:#fff}
+.btn-agree{background:linear-gradient(100deg,#176bd4,#238cff)}
+.btn-close{background:rgba(130,160,200,.12)}
 
 </style>
 </head>
@@ -242,7 +226,7 @@ footer{border-top:1px solid var(--border);padding:20px 0}
       <a class="active" href="#inicio">INÍCIO</a>
       <a href="#sobre">SOBRE</a>
       <a href="#recursos">FUNCIONALIDADES</a>
-      <a href="#termos">TERMOS</a>
+      <a href="#" data-termos>TERMOS</a>
     </nav>
     <div class="system-status"><span class="status-dot"></span> Sistema Online</div>
   </div>
@@ -287,6 +271,12 @@ footer{border-top:1px solid var(--border);padding:20px 0}
             <label class="remember-label"><input type="checkbox" id="remember" checked> Manter conectado</label>
             <a href="#" id="forgotPassword">Esqueceu sua senha?</a>
           </div>
+          <div class="terms-row">
+            <label class="terms-label">
+              <input type="checkbox" id="aceiteTermos">
+              <span>Li e concordo com os <a href="#" id="abrirTermos" data-termos>Termos de Serviço</a></span>
+            </label>
+          </div>
           <p id="loginMessage" class="login-message" role="status"></p>
           <button type="submit" class="login-button" id="loginButton">ENTRAR NO SISTEMA</button>
         </form>
@@ -295,269 +285,49 @@ footer{border-top:1px solid var(--border);padding:20px 0}
     </section>
   </div>
 
-  <section class="legal-section" id="termos" aria-labelledby="legal-title">
-    <div class="legal-heading">
-      <div class="legal-kicker">ORGANIZAÇÃO ITÁLIA · DIRETRIZES INSTITUCIONAIS</div>
-      <h2 id="legal-title">Termos de serviço e políticas</h2>
-      <p>
-        Este documento estabelece as condições de utilização do RH Itália,
-        plataforma interna da Organização Itália para apoio à organização
-        administrativa de seus integrantes e atividades de roleplay no Reduto Online.
-      </p>
-      <span class="legal-updated">Última atualização: 30 de novembro de 2026</span>
-    </div>
-
-    <details>
-      <summary>1. Termos de serviço e aceitação</summary>
-      <div class="legal-copy">
-        <p>O RH Itália é uma ferramenta digital interna, mantida para uso da Organização Itália no contexto do jogo Reduto Online. Ao acessar ou utilizar a plataforma, o integrante declara que leu e compreendeu estas regras e concorda em utilizá-la de maneira responsável.</p>
-        <p>O acesso é destinado exclusivamente a pessoas autorizadas pela Organização Itália. A criação ou manutenção de uma conta não representa vínculo empregatício, contrato comercial ou relação com os desenvolvedores do jogo.</p>
-        <p>A Organização Itália pode atualizar estes termos quando houver mudanças nas funções, nos procedimentos internos ou nas necessidades de administração da plataforma. A versão publicada nesta página será a referência vigente.</p>
-      </div>
-    </details>
-
-    <details>
-      <summary>2. Contas, credenciais e acesso</summary>
-      <div class="legal-copy">
-        <p>As contas são destinadas ao uso individual do integrante autorizado. O passaporte e a senha são credenciais pessoais e não devem ser compartilhados, emprestados ou publicados.</p>
-        <ul>
-          <li>O integrante deve fornecer informações corretas quando solicitado pela administração da Organização Itália.</li>
-          <li>O integrante deve comunicar à administração qualquer suspeita de acesso indevido ou uso não autorizado da conta.</li>
-          <li>É proibido tentar acessar contas, áreas ou informações sem autorização.</li>
-          <li>A Organização Itália poderá criar, alterar, suspender ou encerrar acessos conforme a situação do integrante e as regras internas.</li>
-        </ul>
-        <p>Em caso de esquecimento ou bloqueio de acesso, o integrante deverá procurar a administração da Organização Itália pelos canais internos oficiais. A equipe administrativa poderá confirmar a identidade antes de prestar suporte.</p>
-      </div>
-    </details>
-
-    <details>
-      <summary>3. Uso permitido e conduta na plataforma</summary>
-      <div class="legal-copy">
-        <p>O RH Itália deve ser utilizado somente para finalidades relacionadas à gestão interna da Organização Itália, incluindo cadastro de integrantes, consulta de informações, controle de frequência, equipes, metas, registros e demais recursos disponibilizados.</p>
-        <ul>
-          <li>Não inserir conteúdo ilegal, ofensivo, discriminatório, ameaçador ou alheio às finalidades da plataforma.</li>
-          <li>Não manipular registros, pontos, metas, justificativas ou informações de outros integrantes.</li>
-          <li>Não tentar contornar permissões, explorar falhas ou prejudicar o funcionamento do sistema.</li>
-          <li>Não copiar, divulgar ou utilizar dados internos fora das finalidades autorizadas pela Organização Itália.</li>
-          <li>Respeitar as orientações administrativas e os procedimentos internos da Organização Itália.</li>
-        </ul>
-      </div>
-    </details>
-
-    <details>
-      <summary>4. Privacidade e informações cadastradas</summary>
-      <div class="legal-copy">
-        <p>Para operar, o RH Itália pode tratar informações fornecidas ou registradas no contexto da Organização Itália, como passaporte interno, nome, cargo, equipe, situação do integrante, registros de frequência, atividades administrativas e dados técnicos necessários ao funcionamento e à segurança do acesso.</p>
-        <p>Essas informações são utilizadas para identificar integrantes, organizar equipes, manter registros administrativos, disponibilizar funcionalidades e apoiar a segurança da plataforma. O acesso às informações deve respeitar as permissões atribuídas a cada função dentro da Organização Itália.</p>
-        <p>O integrante deve evitar inserir dados pessoais sensíveis ou informações de terceiros que não sejam necessárias às atividades internas. A plataforma não deve ser utilizada para armazenar documentos pessoais ou dados privados sem autorização e necessidade legítima.</p>
-      </div>
-    </details>
-
-    <details>
-      <summary>5. Armazenamento, segurança e proteção de dados</summary>
-      <div class="legal-copy">
-        <p>Os dados do RH Itália são armazenados por meio dos serviços digitais configurados para a plataforma, incluindo infraestrutura do Supabase. As credenciais de senha são tratadas pelo mecanismo de autenticação configurado no sistema; integrantes não devem solicitar nem compartilhar senhas de terceiros.</p>
-        <p>A Organização Itália adota medidas técnicas e administrativas compatíveis com a finalidade da ferramenta, mas nenhum serviço conectado à internet pode ter disponibilidade ou segurança absoluta garantida. O integrante também contribui para a proteção da conta ao manter suas credenciais em sigilo e utilizar dispositivos confiáveis.</p>
-        <p>Quando houver suspeita de incidente, falha ou exposição de informação, o integrante deverá comunicar a administração da Organização Itália para avaliação e adoção das medidas cabíveis.</p>
-      </div>
-    </details>
-
-    <details>
-      <summary>6. Registros, frequência e informações administrativas</summary>
-      <div class="legal-copy">
-        <p>Os registros de ponto, frequência, metas, equipes e atividades disponíveis no RH Itália servem ao acompanhamento interno da Organização Itália dentro do roleplay. Eles devem refletir as informações registradas pelos próprios integrantes ou por responsáveis autorizados.</p>
-        <p>O integrante deve conferir seus registros e comunicar divergências à administração. Correções, justificativas ou ajustes somente poderão ser realizados por pessoas autorizadas, conforme os procedimentos internos da Organização Itália.</p>
-        <p>O uso da plataforma não substitui comunicados oficiais, decisões da liderança ou regras vigentes da Organização Itália.</p>
-      </div>
-    </details>
-
-    <details>
-      <summary>7. Disponibilidade, manutenção e alterações</summary>
-      <div class="legal-copy">
-        <p>A Organização Itália poderá realizar manutenção, atualizar recursos, corrigir erros, alterar permissões ou suspender temporariamente o RH Itália quando necessário. A plataforma pode ficar indisponível por fatores técnicos, falhas de conexão ou serviços externos.</p>
-        <p>As funcionalidades podem ser modificadas, adicionadas ou removidas conforme a evolução dos procedimentos da Organização Itália. Sempre que possível, mudanças relevantes serão comunicadas pelos canais internos.</p>
-      </div>
-    </details>
-
-    <details>
-      <summary>8. Suspensão, encerramento e medidas administrativas</summary>
-      <div class="legal-copy">
-        <p>O acesso poderá ser limitado, suspenso ou encerrado quando o integrante deixar a Organização Itália, quando houver necessidade de segurança ou quando forem identificadas violações destes termos ou das regras internas.</p>
-        <p>Medidas administrativas relacionadas ao uso da plataforma serão avaliadas pela Organização Itália conforme o contexto e suas normas internas. A suspensão de acesso ao RH Itália não determina, por si só, qualquer resultado fora do âmbito da organização e do roleplay.</p>
-      </div>
-    </details>
-
-    <details>
-      <summary>9. Propriedade, identidade e finalidade do projeto</summary>
-      <div class="legal-copy">
-        <p>O nome, a identidade visual, os materiais institucionais e a estrutura administrativa apresentados no RH Itália são utilizados no contexto interno da Organização Itália. Não é permitido copiar, redistribuir, modificar ou apresentar esses materiais como se fossem oficiais de terceiros sem autorização da organização.</p>
-        <p>O RH Itália é um projeto independente de apoio ao roleplay. Não é um serviço oficial do Reduto Online, não representa os desenvolvedores do jogo e não deve ser interpretado como empresa, órgão público ou sistema governamental real.</p>
-      </div>
-    </details>
-
-    <details>
-      <summary>10. Solicitações, dúvidas e correção de informações</summary>
-      <div class="legal-copy">
-        <p>Para solicitar correção de cadastro, relatar problema de acesso, questionar um registro ou esclarecer dúvidas sobre privacidade e uso da plataforma, o integrante deverá procurar a administração da Organização Itália pelos canais internos oficiais.</p>
-        <p>A solicitação deve indicar o assunto e as informações necessárias para localizar o registro. Não envie sua senha, códigos de acesso ou credenciais em mensagens de suporte.</p>
-      </div>
-    </details>
-
-    <details>
-      <summary>11. Responsabilidades do integrante</summary>
-      <div class="legal-copy">
-        <p>O integrante é responsável por utilizar sua conta de forma adequada, manter suas credenciais protegidas, fornecer informações corretas e respeitar as permissões e orientações da Organização Itália. O uso indevido da plataforma poderá resultar em revisão de registros e medidas administrativas internas.</p>
-      </div>
-    </details>
-
-    <details>
-      <summary>12. Alterações destes termos</summary>
-      <div class="legal-copy">
-        <p>Estes termos poderão ser revisados pela Organização Itália sempre que houver mudanças relevantes no sistema ou nas regras internas. A data de atualização será alterada quando uma nova versão for publicada. Cabe ao integrante consultar periodicamente esta seção.</p>
-      </div>
-    </details>
-
-    <div class="legal-note">
-      O RH Itália é uma ferramenta interna de roleplay da Organização Itália.
-      Estes textos organizam as regras de uso da plataforma e não substituem
-      orientação jurídica nem constituem contrato de trabalho ou serviço.
-    </div>
-  </section>
-
 </main>
 
 <footer id="contato">
   <div class="container footer-content">
     <span>© 2026 ITÁLIA · REDUTO ONLINE</span>
-    <a href="#termos">Termos de serviço e políticas</a>
+    <a href="#" data-termos>Termos de Serviço</a>
   </div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const SUPABASE_URL = "https://zrzmgnjaoqylsrorxslz.supabase.co";
-const SUPABASE_KEY = "sb_publishable_uo3iru5qFTLnd1oYNyARRg_k9FTyipa";
+<div class="modal" id="modalTermos" role="dialog" aria-modal="true" aria-labelledby="tituloTermos">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="tituloTermos">Termos de Serviço</h2>
+      <button type="button" class="modal-close" id="fecharTermosX" aria-label="Fechar">✕</button>
+    </div>
+    <div class="modal-body">
+      <h3>1. Uso da plataforma</h3>
+      <p>O RH Itália é uma ferramenta interna da Organização Itália no Reduto Online, só para pessoas autorizadas. Não gera vínculo empregatício e não é um serviço oficial do jogo.</p>
+      <h3>2. Conta e senha</h3>
+      <p>O passaporte e a senha são pessoais. Não compartilhe e avise a administração se suspeitar de acesso indevido.</p>
+      <h3>3. Conduta</h3>
+      <p>Use o sistema apenas para a gestão interna. É proibido manipular pontos, metas e registros, burlar permissões ou divulgar dados internos.</p>
+      <h3>4. Dados</h3>
+      <p>Guardamos passaporte, nome, cargo, equipe e registros de ponto para identificar integrantes, organizar equipes e manter a segurança. Evite inserir dados pessoais sensíveis.</p>
+      <h3>5. Segurança e disponibilidade</h3>
+      <p>Adotamos medidas de proteção, mas não há garantia absoluta. O sistema pode ficar indisponível por manutenção ou falhas técnicas.</p>
+      <h3>6. Registros</h3>
+      <p>Confira seus registros. Correções só podem ser feitas por pessoas autorizadas, pelos canais internos.</p>
+      <h3>7. Suspensão</h3>
+      <p>O acesso pode ser limitado ou encerrado em caso de violação destes termos ou saída da organização.</p>
+      <h3>8. Alterações</h3>
+      <p>Estes termos podem ser atualizados. A versão publicada nesta janela é a vigente.</p>
+      <div class="modal-note">Ferramenta interna de roleplay. Não substitui orientação jurídica nem constitui contrato de trabalho ou serviço.</div>
+      <div class="modal-date">Última atualização: 30 de novembro de 2026</div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn-close" id="fecharTermos">FECHAR</button>
+      <button type="button" class="btn-agree" id="concordarTermos">LI E CONCORDO</button>
+    </div>
+  </div>
+</div>
 
-const form = document.getElementById("loginForm");
-const passaporteInput = document.getElementById("passaporte");
-const senhaInput = document.getElementById("senha");
-const message = document.getElementById("loginMessage");
-const loginButton = document.getElementById("loginButton");
-const togglePassword = document.getElementById("togglePassword");
-const rememberInput = document.getElementById("remember");
 
-passaporteInput.addEventListener("input", () => {
-    passaporteInput.value = passaporteInput.value.replace(/\D/g, "");
-});
-
-// BOTÃO MOSTRAR/OCULTAR SENHA
-togglePassword.addEventListener("click", () => {
-    const showing = senhaInput.type === "text";
-    senhaInput.type = showing ? "password" : "text";
-
-    togglePassword.setAttribute(
-        "aria-label",
-        showing ? "Mostrar senha" : "Ocultar senha"
-    );
-});
-
-function showMessage(text, success = false) {
-    message.textContent = text;
-    message.style.color = success ? "#31d18b" : "#ff5364";
-    message.classList.add("visible");
-}
-
-function hideMessage() {
-    message.textContent = "";
-    message.classList.remove("visible");
-}
-
-// LOGIN
-form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    hideMessage();
-
-    const passaporte = passaporteInput.value.trim();
-    const senha = senhaInput.value;
-
-    if (!/^[0-9]{1,20}$/.test(passaporte)) {
-        showMessage("Digite um passaporte válido.");
-        return;
-    }
-
-    if (!senha) {
-        showMessage("Digite sua senha.");
-        return;
-    }
-
-    loginButton.disabled = true;
-    loginButton.textContent = "VERIFICANDO ACESSO...";
-
-    try {
-        if (!window.supabase) {
-            throw new Error("Biblioteca do Supabase não carregou. Verifique sua conexão.");
-        }
-
-        const supabaseClient = window.supabase.createClient(
-            SUPABASE_URL,
-            SUPABASE_KEY,
-            {
-                auth: {
-                    persistSession: false,
-                    autoRefreshToken: false
-                }
-            }
-        );
-
-        const { data, error } = await supabaseClient.rpc("login_membro", {
-            p_passaporte: passaporte,
-            p_senha: senha
-        });
-
-        if (error) {
-            console.error("Erro no Supabase:", error);
-            showMessage("Erro: " + error.message);
-            return;
-        }
-
-        if (!data || data.sucesso !== true || !data.membro) {
-            showMessage(data?.mensagem || "Passaporte ou senha incorretos.");
-            return;
-        }
-
-        const sessao = {
-            autenticado: true,
-            membro: data.membro,
-            iniciadoEm: new Date().toISOString()
-        };
-
-        if (rememberInput.checked) {
-            localStorage.setItem("rh_italia_sessao", JSON.stringify(sessao));
-            sessionStorage.removeItem("rh_italia_sessao");
-        } else {
-            sessionStorage.setItem("rh_italia_sessao", JSON.stringify(sessao));
-            localStorage.removeItem("rh_italia_sessao");
-        }
-
-        showMessage(`Acesso autorizado. Bem-vindo, ${data.membro.nome}!`, true);
-        senhaInput.value = "";
-
-        window.location.href = "painel.html";
-
-    } catch (error) {
-        console.error("ERRO REAL DO LOGIN:", error);
-        showMessage(error.message || "Erro inesperado ao entrar.");
-    } finally {
-        loginButton.disabled = false;
-        loginButton.textContent = "ENTRAR NO SISTEMA";
-    }
-});
-
-// RECUPERAÇÃO DE ACESSO
-document.getElementById("forgotPassword").addEventListener("click", (event) => {
-    event.preventDefault();
-    showMessage("Para recuperar seu acesso, solicite suporte à administração da Itália.");
-});
   <script>
 const form = document.getElementById("loginForm");
 const passaporteInput = document.getElementById("passaporte");
@@ -607,6 +377,11 @@ form.addEventListener("submit", async (event) => {
         return;
     }
 
+    if (!aceiteInput.checked) {
+        showMessage("Marque a caixa para concordar com os Termos de Serviço.");
+        return;
+    }
+
     loginButton.disabled = true;
     loginButton.textContent = "VERIFICANDO ACESSO...";
 
@@ -641,6 +416,39 @@ form.addEventListener("submit", async (event) => {
         loginButton.disabled = false;
         loginButton.textContent = "ENTRAR NO SISTEMA";
     }
+});
+
+// TERMOS DE SERVIÇO
+const aceiteInput = document.getElementById("aceiteTermos");
+const modalTermos = document.getElementById("modalTermos");
+
+function abrirTermos() {
+    modalTermos.classList.add("open");
+    document.body.style.overflow = "hidden";
+}
+function fecharTermos() {
+    modalTermos.classList.remove("open");
+    document.body.style.overflow = "";
+}
+
+document.querySelectorAll("[data-termos]").forEach((el) => {
+    el.addEventListener("click", (event) => {
+        event.preventDefault();
+        abrirTermos();
+    });
+});
+document.getElementById("fecharTermos").addEventListener("click", fecharTermos);
+document.getElementById("fecharTermosX").addEventListener("click", fecharTermos);
+document.getElementById("concordarTermos").addEventListener("click", () => {
+    aceiteInput.checked = true;
+    hideMessage();
+    fecharTermos();
+});
+modalTermos.addEventListener("click", (event) => {
+    if (event.target === modalTermos) fecharTermos();
+});
+document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") fecharTermos();
 });
 
 document.getElementById("forgotPassword").addEventListener("click", (event) => {

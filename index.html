@@ -558,6 +558,95 @@ document.getElementById("forgotPassword").addEventListener("click", (event) => {
     event.preventDefault();
     showMessage("Para recuperar seu acesso, solicite suporte à administração da Itália.");
 });
+  <script>
+const form = document.getElementById("loginForm");
+const passaporteInput = document.getElementById("passaporte");
+const senhaInput = document.getElementById("senha");
+const message = document.getElementById("loginMessage");
+const loginButton = document.getElementById("loginButton");
+const togglePassword = document.getElementById("togglePassword");
+
+passaporteInput.addEventListener("input", () => {
+    passaporteInput.value = passaporteInput.value.replace(/\D/g, "");
+});
+
+togglePassword.addEventListener("click", () => {
+    const showing = senhaInput.type === "text";
+    senhaInput.type = showing ? "password" : "text";
+    togglePassword.setAttribute(
+        "aria-label",
+        showing ? "Mostrar senha" : "Ocultar senha"
+    );
+});
+
+function showMessage(text, success = false) {
+    message.textContent = text;
+    message.style.color = success ? "#31d18b" : "#ff5364";
+    message.classList.add("visible");
+}
+
+function hideMessage() {
+    message.textContent = "";
+    message.classList.remove("visible");
+}
+
+form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    hideMessage();
+
+    const passaporte = passaporteInput.value.trim();
+    const senha = senhaInput.value;
+
+    if (!/^\d{1,20}$/.test(passaporte)) {
+        showMessage("Digite um passaporte válido.");
+        return;
+    }
+
+    if (!senha) {
+        showMessage("Digite sua senha.");
+        return;
+    }
+
+    loginButton.disabled = true;
+    loginButton.textContent = "VERIFICANDO ACESSO...";
+
+    try {
+        const response = await fetch("/api/login", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ passaporte, senha })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || data.sucesso !== true) {
+            showMessage(data.erro || "Passaporte ou senha incorretos.");
+            return;
+        }
+
+        senhaInput.value = "";
+        showMessage("Acesso autorizado. Redirecionando...", true);
+
+        setTimeout(() => {
+            window.location.href = "painel.html";
+        }, 500);
+
+    } catch (error) {
+        console.error("Erro no login:", error);
+        showMessage("Não foi possível conectar ao servidor.");
+    } finally {
+        loginButton.disabled = false;
+        loginButton.textContent = "ENTRAR NO SISTEMA";
+    }
+});
+
+document.getElementById("forgotPassword").addEventListener("click", (event) => {
+    event.preventDefault();
+    showMessage("Para recuperar seu acesso, solicite suporte à administração da Itália.");
+});
 </script>
 </body>
-</html
+</html>

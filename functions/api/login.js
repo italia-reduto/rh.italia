@@ -78,13 +78,20 @@ export async function onRequestPost({ request, env }) {
     const endpoint =
       `${env.SUPABASE_URL.replace(/\/$/, "")}/rest/v1/rpc/login_membro`;
 
+    const supabaseHeaders = {
+      "Content-Type": "application/json",
+      "apikey": env.SUPABASE_ANON_KEY
+    };
+
+    // Chaves antigas (JWT, começam com "eyJ") usam Authorization.
+    // Chaves novas (sb_publishable_...) usam apenas o apikey.
+    if (env.SUPABASE_ANON_KEY.startsWith("eyJ")) {
+      supabaseHeaders["Authorization"] = `Bearer ${env.SUPABASE_ANON_KEY}`;
+    }
+
     const response = await fetch(endpoint, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": env.SUPABASE_ANON_KEY,
-        "Authorization": `Bearer ${env.SUPABASE_ANON_KEY}`
-      },
+      headers: supabaseHeaders,
       body: JSON.stringify({
         p_passaporte: passaporte,
         p_senha: senha

@@ -60,7 +60,14 @@ export async function onRequestPost({ request, env }) {
   }
 
   try {
-    const body = await request.json();
+    let body;
+
+    try {
+      body = await request.json();
+    } catch {
+      return json({ erro: "Requisição inválida." }, 400);
+    }
+
     const passaporte = String(body?.passaporte || "").trim();
     const senha = String(body?.senha || "");
 
@@ -118,7 +125,7 @@ export async function onRequestPost({ request, env }) {
     }, env.RH_SESSION_SECRET);
 
     const cookie =
-      `${SESSION_COOKIE}=${token}; Path=/; Max-Age=${SESSION_SECONDS}; HttpOnly; Secure; SameSite=Strict`;
+      `${SESSION_COOKIE}=${token}; Path=/; Max-Age=${SESSION_SECONDS}; HttpOnly; Secure; SameSite=Lax`;
 
     return json(
       { sucesso: true, membro },
@@ -131,4 +138,3 @@ export async function onRequestPost({ request, env }) {
     return json({ erro: "Falha interna ao realizar login." }, 500);
   }
 }
-  

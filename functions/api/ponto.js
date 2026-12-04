@@ -1,3 +1,4 @@
+const SESSION_COOKIE = "rh_italia_session";
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -9,439 +10,315 @@ function json(data, status = 200) {
   });
 }
 
-function dateISO(value) {
-  return value ? new Date(value).getTime() : null;
+function decodeBase64Url(value) {
+  const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = base64 + "=".repeat((4 - base64.length % 4) % 4);
+  const binary = atob(padded);
+  return Uint8Array.from(binary, c => c.charCodeAt(0));
 }
 
-function validPassaporte(value) {
-  return /^\d{1,20}$/.test(String(value || ""));
-}
+async function verificarSessao(request, secret) {
+  const cookie = request.headers.get("Cookie") || "";
+  const match = cookie.match(
+    new RegExp(`(?:^|;\\s*)${SESSION_COOKIE}=([^;]+)`)
+  );
 
-async function getEvents(db, jornadaId) {
-  const result = await db.prepare(`
-    SELECT tipo, registrado_em
-    FROM ponto_eventos
-    WHERE jornada_id = ?
-    ORDER BY registrado_em ASC, id ASC
-  `).bind(jornadaId).all();
+  if (!match) return null;
 
-  return result.results || [];
-}
+  const partes = match[1].split(".");
+  if (partes.length !== 2) return null;
 
-function calculatePauses(events, now = Date.now()) {
-  const pauses = [];
-  let pauseStart = null;
+  const [payload, assinatura] = partes;
 
-  for (const event of events) {
-    const time = dateISO(event.registrado_em);
-
-    if (event.tipo === "pausa") {
-      pauseStart = time;
-    }
-
-    if (event.tipo === "retorno" && pauseStart !== null) {
-      pauses.push({
-        startAt: pauseStart,
-        endAt: time
-      });
-      pauseStart = null;
-    }
-  }
-
-  if (pauseStart !== null) {
-    pauses.push({
-      startAt: pauseStart,
-      endAt: null
-    });
-  }
-
-  return pauses;
-}
-
-function calculateWork(startedAt, endedAt, pauses) {
-  const total = Math.max(0, endedAt - startedAt);
-
-  const pauseTime = pauses.reduce((sum, pause) => {
-    return sum + Math.max(
-      0,
-      (pause.endAt ?? endedAt) - pause.startAt
+  try {
+    const key = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(secret),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["verify"]
     );
-  }, 0);
 
-  return {
-    workMs: Math.max(0, total - pauseTime),
-    pauseMs: pauseTime
-  };
+    const valida = await crypto.subtle.verify(
+      "HMAC",
+      key,
+      decodeBase64Url(assinatura),
+      new TextEncoder().encode(payload)
+    );
+
+    if (!valida) return null;
+
+    const dados = JSON.parse(
+      new TextDecoder().decode(decodeBase64Url(payload))
+    );
+
+    if (!dados.sub || !dados.exp || dados.exp < Math.floor(Date.now() / 1000)) {
+      return null;
+    }
+
+    return dados;
+  } catch {
+    return null;
+  }
 }
 
-async function getHistory(db, passaporte, de, ate) {
-  let query = `
-    SELECT *
-    FROM ponto_jornadas
+function exigirAmbiente(env) {
+  return Boolean(env.DB && env.RH_SESSION_SECRET);
+}
+
+async function buscarMembro(db, passaporte) {
+  return db.prepare(`
+    SELECT passaporte, nome, cargo
+    FROM membros
     WHERE passaporte = ?
-      AND status = 'encerrado'
-  `;
-
-  const values = [passaporte];
-
-  if (de) {
-    query += " AND inicio_em >= ?";
-    values.push(`${de}T00:00:00`);
-  }
-
-  if (ate) {
-    query += " AND inicio_em <= ?";
-    values.push(`${ate}T23:59:59`);
-  }
-
-  query += " ORDER BY inicio_em DESC LIMIT 300";
-
-  const result = await db.prepare(query).bind(...values).all();
-
-  const history = [];
-
-  for (const item of result.results || []) {
-    const events = await getEvents(db, item.id);
-    const pauses = calculatePauses(events);
-
-    const startedAt = dateISO(item.inicio_em);
-    const endedAt = dateISO(item.encerramento_em);
-
-    const calculated = calculateWork(
-      startedAt,
-      endedAt,
-      pauses
-    );
-
-    history.push({
-      startedAt,
-      endedAt,
-      workMs: calculated.workMs,
-      pauseMs: calculated.pauseMs,
-      pauses: pauses.length
-    });
-  }
-
-  return history;
+    LIMIT 1
+  `).bind(passaporte).first();
 }
 
-async function getCurrentState(db, passaporte) {
+async function estadoPonto(db, passaporte) {
   const jornada = await db.prepare(`
     SELECT *
     FROM ponto_jornadas
     WHERE passaporte = ?
-      AND status IN ('em_andamento', 'pausado')
+      AND status = 'em_andamento'
+    ORDER BY id DESC
     LIMIT 1
   `).bind(passaporte).first();
 
-  if (!jornada) return null;
-
-  const events = await getEvents(db, jornada.id);
-  const pauses = calculatePauses(events);
-
-  const startedAt = dateISO(jornada.inicio_em);
-
-  return {
-    id: jornada.id,
-    startedAt,
-    status: jornada.status === "pausado"
-      ? "paused"
-      : "active",
-    pauses,
-    pauseStartedAt:
-      jornada.status === "pausado"
-        ? pauses.at(-1)?.startAt || null
-        : null
-  };
-}
-
-async function addEvent(db, jornadaId, passaporte, tipo, now) {
-  await db.prepare(`
-    INSERT INTO ponto_eventos (
-      jornada_id,
-      passaporte,
-      tipo,
-      registrado_em
-    )
-    VALUES (?, ?, ?, ?)
-  `).bind(
-    jornadaId,
-    passaporte,
-    tipo,
-    now
-  ).run();
-}
-
-async function updateWorkedTime(db, jornada, now) {
-  const events = await getEvents(db, jornada.id);
-
-  let lastStart = dateISO(jornada.inicio_em);
-
-  for (const event of events) {
-    if (event.tipo === "retorno") {
-      lastStart = dateISO(event.registrado_em);
-    }
-  }
-
-  const seconds = Math.max(
-    0,
-    Math.floor((now - lastStart) / 1000)
-  );
-
-  await db.prepare(`
-    UPDATE ponto_jornadas
-    SET segundos_trabalhados = segundos_trabalhados + ?,
-        atualizado_em = ?
-    WHERE id = ?
-  `).bind(seconds, new Date(now).toISOString(), jornada.id).run();
-}
-
-async function updatePausedTime(db, jornada, now) {
-  const events = await getEvents(db, jornada.id);
-
-  let pauseStart = null;
-
-  for (const event of events) {
-    if (event.tipo === "pausa") {
-      pauseStart = dateISO(event.registrado_em);
-    }
-
-    if (event.tipo === "retorno") {
-      pauseStart = null;
-    }
-  }
-
-  if (pauseStart === null) return;
-
-  const seconds = Math.max(
-    0,
-    Math.floor((now - pauseStart) / 1000)
-  );
-
-  await db.prepare(`
-    UPDATE ponto_jornadas
-    SET segundos_pausados = segundos_pausados + ?,
-        atualizado_em = ?
-    WHERE id = ?
-  `).bind(seconds, new Date(now).toISOString(), jornada.id).run();
-}
-
-async function handleGet(request, db, passaporte) {
-  const url = new URL(request.url);
-
-  const de = url.searchParams.get("de");
-  const ate = url.searchParams.get("ate");
-
-  const [state, history, control] = await Promise.all([
-    getCurrentState(db, passaporte),
-    getHistory(db, passaporte, de, ate),
-    db.prepare(`
-      SELECT bloqueado_ate
-      FROM ponto_controle
-      WHERE passaporte = ?
-    `).bind(passaporte).first()
-  ]);
-
-  return json({
-    state,
-    history,
-    cooldownUntil: control?.bloqueado_ate
-      ? dateISO(control.bloqueado_ate)
-      : 0
-  });
-}
-
-async function handlePost(request, db, body) {
-  const action = body.acao;
-  const member = body.membro || {};
-
-  const passaporte = String(member.passaporte || "");
-  const nome = String(member.nome || "Integrante").slice(0, 100);
-  const cargo = String(member.cargo || "Membro").slice(0, 100);
-
-  if (!validPassaporte(passaporte)) {
-    return json({ erro: "Matrícula inválida." }, 400);
-  }
-
-  const now = Date.now();
-  const nowISO = new Date(now).toISOString();
-
-  const jornada = await db.prepare(`
+  const historico = await db.prepare(`
     SELECT *
     FROM ponto_jornadas
     WHERE passaporte = ?
-      AND status IN ('em_andamento', 'pausado')
-    LIMIT 1
-  `).bind(passaporte).first();
+    ORDER BY id DESC
+    LIMIT 30
+  `).bind(passaporte).all();
 
-  if (action === "iniciar") {
-    if (jornada) {
-      return json({ erro: "Você já possui uma jornada aberta." }, 409);
+  return {
+    jornada: jornada || null,
+    historico: historico.results || []
+  };
+}
+
+export async function onRequestGet({ request, env }) {
+  if (!exigirAmbiente(env)) {
+    return json({ erro: "Servidor não configurado." }, 503);
+  }
+
+  const sessao = await verificarSessao(request, env.RH_SESSION_SECRET);
+  if (!sessao) return json({ erro: "Sessão inválida ou expirada." }, 401);
+
+  try {
+    const dados = await estadoPonto(env.DB, sessao.sub);
+    return json({
+      sucesso: true,
+      membro: {
+        passaporte: sessao.sub,
+        nome: sessao.nome,
+        cargo: sessao.cargo
+      },
+      ...dados
+    });
+  } catch (error) {
+    console.error("Erro ao consultar ponto:", error);
+    return json({ erro: "Não foi possível consultar o ponto." }, 500);
+  }
+}
+
+export async function onRequestPost({ request, env }) {
+  if (!exigirAmbiente(env)) {
+    return json({ erro: "Servidor não configurado." }, 503);
+  }
+
+  const origem = request.headers.get("Origin");
+  if (origem && origem !== new URL(request.url).origin) {
+    return json({ erro: "Origem não autorizada." }, 403);
+  }
+
+  const sessao = await verificarSessao(request, env.RH_SESSION_SECRET);
+  if (!sessao) return json({ erro: "Sessão inválida ou expirada." }, 401);
+
+  try {
+    const body = await request.json();
+    const acao = String(body?.acao || "").toLowerCase();
+
+    const permitidas = ["inicio", "pausa", "retorno", "encerramento"];
+    if (!permitidas.includes(acao)) {
+      return json({ erro: "Ação inválida." }, 400);
     }
 
-    const control = await db.prepare(`
+    const db = env.DB;
+    const passaporte = sessao.sub;
+    const membro = await buscarMembro(db, passaporte);
+
+    if (!membro) {
+      return json({ erro: "Cadastro do membro não encontrado." }, 404);
+    }
+
+    const agora = new Date().toISOString();
+
+    const controle = await db.prepare(`
       SELECT bloqueado_ate
       FROM ponto_controle
       WHERE passaporte = ?
     `).bind(passaporte).first();
 
-    if (control?.bloqueado_ate && dateISO(control.bloqueado_ate) > now) {
-      return json({
-        erro: "Aguarde o período de bloqueio antes de iniciar novamente.",
-        cooldownUntil: dateISO(control.bloqueado_ate)
-      }, 429);
+    if (
+      controle?.bloqueado_ate &&
+      new Date(controle.bloqueado_ate).getTime() > Date.now()
+    ) {
+      return json({ erro: "Aguarde antes de registrar outra ação." }, 429);
     }
 
-    const result = await db.prepare(`
-      INSERT INTO ponto_jornadas (
+    const jornada = await db.prepare(`
+      SELECT *
+      FROM ponto_jornadas
+      WHERE passaporte = ?
+        AND status = 'em_andamento'
+      ORDER BY id DESC
+      LIMIT 1
+    `).bind(passaporte).first();
+
+    if (acao === "inicio") {
+      if (jornada) {
+        return json({ erro: "Você já possui um ponto em andamento." }, 409);
+      }
+
+      const resultado = await db.prepare(`
+        INSERT INTO ponto_jornadas
+          (passaporte, nome_membro, cargo_membro, inicio_em, status,
+           segundos_trabalhados, segundos_pausados, criado_em, atualizado_em)
+        VALUES (?, ?, ?, ?, 'em_andamento', 0, 0, ?, ?)
+      `).bind(
         passaporte,
-        nome_membro,
-        cargo_membro,
-        inicio_em,
-        status
-      )
-      VALUES (?, ?, ?, ?, 'em_andamento')
-    `).bind(
-      passaporte,
-      nome,
-      cargo,
-      nowISO
-    ).run();
+        membro.nome,
+        membro.cargo,
+        agora,
+        agora,
+        agora
+      ).run();
 
-    const jornadaId = result.meta.last_row_id;
+      const jornadaId = resultado.meta.last_row_id;
 
-    await addEvent(
-      db,
-      jornadaId,
-      passaporte,
-      "inicio",
-      nowISO
-    );
-
-    return json({ sucesso: true });
-  }
-
-  if (!jornada) {
-    return json({ erro: "Nenhuma jornada ativa foi encontrada." }, 404);
-  }
-
-  if (action === "pausar") {
-    if (jornada.status !== "em_andamento") {
-      return json({ erro: "A jornada não está em andamento." }, 409);
-    }
-
-    await updateWorkedTime(db, jornada, now);
-
-    await db.prepare(`
-      UPDATE ponto_jornadas
-      SET status = 'pausado', atualizado_em = ?
-      WHERE id = ?
-    `).bind(nowISO, jornada.id).run();
-
-    await addEvent(db, jornada.id, passaporte, "pausa", nowISO);
-
-    return json({ sucesso: true });
-  }
-
-  if (action === "retomar") {
-    if (jornada.status !== "pausado") {
-      return json({ erro: "A jornada não está pausada." }, 409);
-    }
-
-    await updatePausedTime(db, jornada, now);
-
-    await db.prepare(`
-      UPDATE ponto_jornadas
-      SET status = 'em_andamento', atualizado_em = ?
-      WHERE id = ?
-    `).bind(nowISO, jornada.id).run();
-
-    await addEvent(db, jornada.id, passaporte, "retorno", nowISO);
-
-    return json({ sucesso: true });
-  }
-
-  if (action === "encerrar") {
-    if (jornada.status === "em_andamento") {
-      await updateWorkedTime(db, jornada, now);
+      await db.prepare(`
+        INSERT INTO ponto_eventos
+          (jornada_id, passaporte, tipo, registrado_em)
+        VALUES (?, ?, 'inicio', ?)
+      `).bind(jornadaId, passaporte, agora).run();
     } else {
-      await updatePausedTime(db, jornada, now);
+      if (!jornada) {
+        return json({ erro: "Nenhum ponto em andamento foi encontrado." }, 409);
+      }
+
+      if (acao === "pausa") {
+        const ultimoEvento = await db.prepare(`
+          SELECT tipo, registrado_em
+          FROM ponto_eventos
+          WHERE jornada_id = ?
+          ORDER BY id DESC
+          LIMIT 1
+        `).bind(jornada.id).first();
+
+        if (!ultimoEvento || !["inicio", "retorno"].includes(ultimoEvento.tipo)) {
+          return json({ erro: "O ponto não está em período de trabalho." }, 409);
+        }
+
+        const segundos = Math.max(
+          0,
+          Math.floor((Date.now() - new Date(ultimoEvento.registrado_em).getTime()) / 1000)
+        );
+
+        await db.prepare(`
+          UPDATE ponto_jornadas
+          SET segundos_trabalhados = segundos_trabalhados + ?,
+              atualizado_em = ?
+          WHERE id = ?
+        `).bind(segundos, agora, jornada.id).run();
+      }
+
+      if (acao === "retorno") {
+        const ultimoEvento = await db.prepare(`
+          SELECT tipo, registrado_em
+          FROM ponto_eventos
+          WHERE jornada_id = ?
+          ORDER BY id DESC
+          LIMIT 1
+        `).bind(jornada.id).first();
+
+        if (!ultimoEvento || ultimoEvento.tipo !== "pausa") {
+          return json({ erro: "O ponto não está pausado." }, 409);
+        }
+
+        const segundos = Math.max(
+          0,
+          Math.floor((Date.now() - new Date(ultimoEvento.registrado_em).getTime()) / 1000)
+        );
+
+        await db.prepare(`
+          UPDATE ponto_jornadas
+          SET segundos_pausados = segundos_pausados + ?,
+              atualizado_em = ?
+          WHERE id = ?
+        `).bind(segundos, agora, jornada.id).run();
+      }
+
+      if (acao === "encerramento") {
+        const ultimoEvento = await db.prepare(`
+          SELECT tipo, registrado_em
+          FROM ponto_eventos
+          WHERE jornada_id = ?
+          ORDER BY id DESC
+          LIMIT 1
+        `).bind(jornada.id).first();
+
+        if (!ultimoEvento || !["inicio", "retorno"].includes(ultimoEvento.tipo)) {
+          return json({ erro: "Retorne da pausa antes de encerrar o ponto." }, 409);
+        }
+
+        const segundos = Math.max(
+          0,
+          Math.floor((Date.now() - new Date(ultimoEvento.registrado_em).getTime()) / 1000)
+        );
+
+        const total = Number(jornada.segundos_trabalhados || 0) + segundos;
+
+        await db.prepare(`
+          UPDATE ponto_jornadas
+          SET segundos_trabalhados = ?,
+              encerramento_em = ?,
+              status = 'encerrado',
+              atualizado_em = ?
+          WHERE id = ?
+        `).bind(total, agora, agora, jornada.id).run();
+      }
+
+      await db.prepare(`
+        INSERT INTO ponto_eventos
+          (jornada_id, passaporte, tipo, registrado_em)
+        VALUES (?, ?, ?, ?)
+      `).bind(jornada.id, passaporte, acao, agora).run();
     }
-
-    await db.prepare(`
-      UPDATE ponto_jornadas
-      SET status = 'encerrado',
-          encerramento_em = ?,
-          atualizado_em = ?
-      WHERE id = ?
-    `).bind(nowISO, nowISO, jornada.id).run();
-
-    await addEvent(db, jornada.id, passaporte, "encerramento", nowISO);
-
-    const cooldownUntil = new Date(now + 60000).toISOString();
 
     await db.prepare(`
       INSERT INTO ponto_controle (passaporte, bloqueado_ate, atualizado_em)
       VALUES (?, ?, ?)
-      ON CONFLICT(passaporte)
-      DO UPDATE SET
+      ON CONFLICT(passaporte) DO UPDATE SET
         bloqueado_ate = excluded.bloqueado_ate,
         atualizado_em = excluded.atualizado_em
-    `).bind(passaporte, cooldownUntil, nowISO).run();
+    `).bind(
+      passaporte,
+      new Date(Date.now() + 15000).toISOString(),
+      agora
+    ).run();
+
+    const atualizado = await estadoPonto(db, passaporte);
 
     return json({
       sucesso: true,
-      cooldownUntil: dateISO(cooldownUntil)
+      mensagem: "Registro realizado.",
+      ...atualizado
     });
-  }
-
-  return json({ erro: "Ação não reconhecida." }, 400);
-}
-
-export async function onRequest(context) {
-  const { request, env } = context;
-
-  try {
-    if (!env.DB) {
-      return json({ erro: "Banco D1 não está conectado à aplicação." }, 500);
-    }
-
-    if (request.method === "OPTIONS") {
-      return new Response(null, {
-        status: 204,
-        headers: {
-          "Access-Control-Allow-Origin": "*",
-          "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-          "Access-Control-Allow-Headers": "Content-Type"
-        }
-      });
-    }
-
-    if (request.method === "GET") {
-      const url = new URL(request.url);
-      const passaporte = url.searchParams.get("passaporte");
-
-      if (!validPassaporte(passaporte)) {
-        return json({ erro: "Matrícula inválida." }, 400);
-      }
-
-      return await handleGet(request, env.DB, passaporte);
-    }
-
-    if (request.method === "POST") {
-      const body = await request.json();
-
-      return await handlePost(request, env.DB, body);
-    }
-
-    return json({ erro: "Método não permitido." }, 405);
-
   } catch (error) {
-    console.error("Erro na API de ponto:", error);
-
-    return json({
-      erro: "Erro interno ao processar o ponto.",
-      detalhe: error.message
-    }, 500);
+    console.error("Erro ao registrar ponto:", error);
+    return json({ erro: "Não foi possível registrar a ação." }, 500);
   }
-}
+                       }

@@ -86,6 +86,10 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 .page-heading h1{color:var(--text);font-size:clamp(24px,2.2vw,31px);font-weight:800;letter-spacing:-.8px;line-height:1.2}
 .page-heading p{margin-top:7px;color:var(--muted);font-size:12px;line-height:1.5}
 
+/* Oculta os dados iniciais até a primeira resposta do D1 */
+body.data-loading .overview-card,
+body.data-loading .timer-card{visibility:hidden}
+
 /* CARD PRINCIPAL / RESUMO */
 .overview-card{
  position:relative;isolation:isolate;overflow:hidden;min-height:205px;padding:23px;
@@ -229,10 +233,11 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 .modal-title{margin-top:14px;font-size:16px;font-weight:850}
 .modal-text{margin-top:7px;color:var(--muted);font-size:11px;line-height:1.65}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
-.modal-btn{min-height:38px;padding:0 14px;border-radius:8px;font-size:10px;font-weight:800}
+ .modal-btn{min-height:38px;padding:0 14px;border-radius:8px;font-size:10px;font-weight:800}
 .modal-cancel{background:#17243a;color:#b9c6d8}
 .modal-confirm{background:rgba(255,102,117,.14);color:#ff8994;border:1px solid rgba(255,102,117,.18)}
- 
+
+
 /* HISTÓRICO — componentes compactos e coerentes com a identidade Itália */
 .history-search-card{
   padding:18px;border:1px solid var(--border);border-radius:13px;
@@ -440,7 +445,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 
 </style>
 </head>
-<body>
+<body class="data-loading">
 <div class="app">
 <header class="topbar">
  <div class="brand">
@@ -463,7 +468,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
  <button class="nav-item active" type="button" aria-current="page"><span class="nav-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Ponto</button>
  <button class="nav-item" type="button" data-route="equipe.html"><span class="nav-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Equipe</button>
  <div class="sidebar-bottom">
-    <div class="nav-label">ORGANIZAÇÃO ITÁLIA</div>
+      <div class="nav-label">ORGANIZAÇÃO ITÁLIA</div>
  </div>
 </aside>
 
@@ -497,9 +502,9 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
  </defs>
  <circle cx="160" cy="160" r="158" fill="url(#dialGlow)"/>
  <circle cx="160" cy="160" r="151" class="outer-ring"/>
-  <circle cx="160" cy="160" r="145" class="inner-ring"/>
+ <circle cx="160" cy="160" r="145" class="inner-ring"/>
  <circle cx="160" cy="160" r="116" class="face-ring"/>
- <g class="ticks"><path d="M160.0 39.0L160.0 19.0" class="major"/><path d="M173.4 32.7L174.2 24.7" class="minor"/><path d="M186.6 34.8L188.3 27.0" class="minor"/><path d="M199.6 38.3L202.0 30.7" class="minor"/><path d="M212.1 43.1L215.3 35.8" class="minor"/><path d="M220.5 55.2L230.5 37.9" class="major"/><path d="M235.2 56.4L239.9 50.0" class="minor"/><path d="M245.6 64.9L251.0 58.9" class="minor"/><path d="M255.1 74.4L261.1 69.0" class="minor"/><path d="M263.6 84.8L270.0 80.1" class="minor"/><path d="M264.8 99.5L282.1 89.5" class="major"/><path d="M276.9 107.9L284.2 104.7" class="minor"/><path d="M281.7 120.4L289.3 118.0" class="minor"/><path d="M285.2 133.4L293.0 131.7" class="minor"/><path d="M287.3 146.6L295.3 145.8" class="minor"/><path d="M281.0 160.0L301.0 160.0" class="major"/><path d="M287.3 173.4L295.3 174.2" class="minor"/><path d="M285.2 186.6L293.0 188.3" class="minor"/><path d="M281.7 199.6L289.3 202.0" class="minor"/><path d="M276.9 212.1L284.2 215.3" class="minor"/><path d="M264.8 220.5L282.1 230.5" class="major"/><path d="M263.6 235.2L270.0 239.9" class="minor"/><path d="M255.1 245.6L261.1 251.0" class="minor"/><path d="M245.6 255.1L251.0 261.1" class="minor"/><path d="M235.2 263.6L239.9 270.0" class="minor"/><path d="M220.5 264.8L230.5 282.1" class="major"/><path d="M212.1 276.9L215.3 284.2" class="minor"/><path d="M199.6 281.7L202.0 289.3" class="minor"/><path d="M186.6 285.2L188.3 293.0" class="minor"/><path d="M173.4 287.3L174.2 295.3" class="minor"/><path d="M160.0 281.0L160.0 301.0" class="major"/><path d="M146.6 287.3L145.8 295.3" class="minor"/><path d="M133.4 285.2L131.7 293.0" class="minor"/><path d="M120.4 281.7L118.0 289.3" class="minor"/><path d="M107.9 276.9L104.7 270.0" class="minor"/><path d="M99.5 264.8L89.5 282.1" class="major"/><path d="M84.8 263.6L80.1 270.0" class="minor"/><path d="M74.4 255.1L69.0 261.1" class="minor"/><path d="M64.9 245.6L58.9 251.0" class="minor"/><path d="M56.4 235.2L50.0 239.9" class="minor"/><path d="M55.2 220.5L37.9 230.5" class="major"/><path d="M43.1 212.1L35.8 215.3" class="minor"/><path d="M38.3 199.6L30.7 202.0" class="minor"/><path d="M34.8 186.6L27.0 188.3" class="minor"/><path d="M32.7 173.4L24.7 174.2" class="minor"/><path d="M39.0 160.0L19.0 160.0" class="major"/><path d="M32.7 146.6L24.7 145.8" class="minor"/><path d="M34.8 133.4L27.0 131.7" class="minor"/><path d="M38.3 120.4L30.7 118.0" class="minor"/><path d="M43.1 107.9L35.8 104.7" class="minor"/><path d="M55.2 99.5L37.9 89.5" class="major"/><path d="M56.4 84.8L50.0 80.1" class="minor"/><path d="M64.9 74.4L58.9 69.0" class="minor"/><path d="M74.4 64.9L69.0 58.9" class="minor"/><path d="M84.8 56.4L80.1 50.0" class="minor"/><path d="M99.5 55.2L89.5 37.9" class="major"/><path d="M107.9 43.1L104.7 35.8" class="minor"/><path d="M120.4 38.3L118.0 30.7" class="minor"/><path d="M133.4 34.8L131.7 27.0" class="minor"/><path d="M146.6 32.7L145.8 24.7" class="minor"/></g>
+ <g class="ticks"><path d="M160.0 39.0L160.0 19.0" class="major"/><path d="M173.4 32.7L174.2 24.7" class="minor"/><path d="M186.6 34.8L188.3 27.0" class="minor"/><path d="M199.6 38.3L202.0 30.7" class="minor"/><path d="M212.1 43.1L215.3 35.8" class="minor"/><path d="M220.5 55.2L230.5 37.9" class="major"/><path d="M235.2 56.4L239.9 50.0" class="minor"/><path d="M245.6 64.9L251.0 58.9" class="minor"/><path d="M255.1 74.4L261.1 69.0" class="minor"/><path d="M263.6 84.8L270.0 80.1" class="minor"/><path d="M264.8 99.5L282.1 89.5" class="major"/><path d="M276.9 107.9L284.2 104.7" class="minor"/><path d="M281.7 120.4L289.3 118.0" class="minor"/><path d="M285.2 133.4L293.0 131.7" class="minor"/><path d="M287.3 146.6L295.3 145.8" class="minor"/><path d="M281.0 160.0L301.0 160.0" class="major"/><path d="M287.3 173.4L295.3 174.2" class="minor"/><path d="M285.2 186.6L293.0 188.3" class="minor"/><path d="M281.7 199.6L289.3 202.0" class="minor"/><path d="M276.9 212.1L284.2 215.3" class="minor"/><path d="M264.8 220.5L282.1 230.5" class="major"/><path d="M263.6 235.2L270.0 239.9" class="minor"/><path d="M255.1 245.6L261.1 251.0" class="minor"/><path d="M245.6 255.1L251.0 261.1" class="minor"/><path d="M235.2 263.6L239.9 270.0" class="minor"/><path d="M220.5 264.8L230.5 282.1" class="major"/><path d="M212.1 276.9L215.3 284.2" class="minor"/><path d="M199.6 281.7L202.0 289.3" class="minor"/><path d="M186.6 285.2L188.3 293.0" class="minor"/><path d="M173.4 287.3L174.2 295.3" class="minor"/><path d="M160.0 281.0L160.0 301.0" class="major"/><path d="M146.6 287.3L145.8 295.3" class="minor"/><path d="M133.4 285.2L131.7 293.0" class="minor"/><path d="M120.4 281.7L118.0 289.3" class="minor"/><path d="M107.9 276.9L104.7 284.2" class="minor"/><path d="M99.5 264.8L89.5 282.1" class="major"/><path d="M84.8 263.6L80.1 270.0" class="minor"/><path d="M74.4 255.1L69.0 261.1" class="minor"/><path d="M64.9 245.6L58.9 251.0" class="minor"/><path d="M56.4 235.2L50.0 239.9" class="minor"/><path d="M55.2 220.5L37.9 230.5" class="major"/><path d="M43.1 212.1L35.8 215.3" class="minor"/><path d="M38.3 199.6L30.7 202.0" class="minor"/><path d="M34.8 186.6L27.0 188.3" class="minor"/><path d="M32.7 173.4L24.7 174.2" class="minor"/><path d="M39.0 160.0L19.0 160.0" class="major"/><path d="M32.7 146.6L24.7 145.8" class="minor"/><path d="M34.8 133.4L27.0 131.7" class="minor"/><path d="M38.3 120.4L30.7 118.0" class="minor"/><path d="M43.1 107.9L35.8 104.7" class="minor"/><path d="M55.2 99.5L37.9 89.5" class="major"/><path d="M56.4 84.8L50.0 80.1" class="minor"/><path d="M64.9 74.4L58.9 69.0" class="minor"/><path d="M74.4 64.9L69.0 58.9" class="minor"/><path d="M84.8 56.4L80.1 50.0" class="minor"/><path d="M99.5 55.2L89.5 37.9" class="major"/><path d="M107.9 43.1L104.7 35.8" class="minor"/><path d="M120.4 38.3L118.0 30.7" class="minor"/><path d="M133.4 34.8L131.7 27.0" class="minor"/><path d="M146.6 32.7L145.8 24.7" class="minor"/></g>
  <g class="hour-markers">
   <circle cx="160" cy="52" r="3.2"/><circle cx="268" cy="160" r="3.2"/>
   <circle cx="160" cy="268" r="3.2"/><circle cx="52" cy="160" r="3.2"/>
@@ -657,7 +662,7 @@ async function apiRequest(method="GET", action="", params={}){
  const data=await response.json().catch(()=>({erro:"Resposta inválida do servidor."}));
  if(!response.ok)throw new Error(data.erro||"Não foi possível comunicar com o servidor.");
  return data;
- }
+}
 function safeText(value){ return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function memberKey(){ return String(member.passaporte || "sem-matricula").replace(/[^a-zA-Z0-9_-]/g,"_"); }
 function stateKey(){ return `rh_italia_ponto_estado_${memberKey()}`; }
@@ -676,20 +681,29 @@ function dateTime(iso){ if(!iso)return "—"; const d=new Date(iso); return Numb
 function startOfLocalDay(ts=Date.now()){
  const d=new Date(ts);d.setHours(0,0,0,0);return d.getTime();
 }
+function getCompletedBreakMs(item){
+ return (item.pauses||[]).reduce((sum,p)=>{
+  if(p.endAt===null || p.endAt===undefined) return sum;
+  return sum+Math.max(0,p.endAt-p.startAt);
+ },0);
+}
 function getBreakMs(item, now=Date.now()){
- const completed=(item.pauses||[]).reduce((sum,p)=>sum+Math.max(0,(p.endAt??now)-p.startAt),0);
- const activePause=item.status==="paused"&&item.pauseStartedAt?Math.max(0,now-item.pauseStartedAt):0;
+ const completed=getCompletedBreakMs(item);
+ const activePause=item.status==="paused"&&item.pauseStartedAt
+  ?Math.max(0,now-item.pauseStartedAt):0;
  return completed+activePause;
 }
 function getWorkMs(item, now=Date.now()){
  const end=item.status==="active"?now:(item.status==="paused"?(item.pauseStartedAt||now):item.endedAt);
- return Math.max(0,(end-item.startedAt)-getBreakMs(item,now));
+ // Quando pausado, o intervalo já termina no início da pausa.
+ // Descontamos somente as pausas que já foram concluídas.
+ return Math.max(0,(end-item.startedAt)-getCompletedBreakMs(item));
 }
 async function loadState(){
  const data=await apiRequest("GET");
  state=data.state;
  cooldownUntil=Number(data.cooldownUntil)||0;
- history=Array.isArray(data.history)?data.history:[];
+  history=Array.isArray(data.history)?data.history:[];
 }
 function toast(title,message,kind="info"){
  const node=document.createElement("div");node.className="toast"+(kind==="error"?" error":"");
@@ -901,6 +915,7 @@ function bindNavigation(){
 async function init(){
  loadMember();bindNavigation();
  try{await loadState();}catch(error){toast("Falha ao conectar ao D1",error.message,"error");}
+ finally{document.body.classList.remove("data-loading");}
  els.pointTab.addEventListener("click",()=>openTab("point"));
  els.historyTab.addEventListener("click",()=>openTab("history"));
  els.searchHistory.addEventListener("click",consultarHistorico);

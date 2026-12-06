@@ -21,7 +21,7 @@
   --sidebar-width: 238px;
 }
 
-* { margin: 0; padding: 0; box-sizing: border-box; }
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
 html { min-height: 100%; scroll-behavior: smooth; }
 
@@ -38,7 +38,7 @@ body {
 }
 
 button { font: inherit; cursor: pointer; border: 0; }
-button:focus-visible { outline: 2px solid var(--blue-light); outline-offset: 3px; }
+button:focus, button:focus-visible, a:focus, input[type="checkbox"]:focus { outline: none; }
 .app { min-height: 100vh; min-height: 100dvh; }
 
 /* CABEÇALHO */
@@ -378,10 +378,166 @@ button:focus-visible { outline: 2px solid var(--blue-light); outline-offset: 3px
 .bottom-item .nav-icon{width:20px;height:20px;flex:0 0 20px}
 .bottom-item .nav-icon svg{width:20px;height:20px}
 
+
+/* ===== PAINEL FUNCIONAL: efetivo, resumo, atividade, janelas ===== */
+.topbar-right { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.icon-btn {
+  width: 38px; height: 38px; flex: 0 0 38px; display: grid; place-items: center;
+  border-radius: 10px; color: #9aa9bd; background: rgba(130,160,200,.08);
+  transition: background .18s ease, color .18s ease;
+}
+.icon-btn:hover { color: #fff; background: rgba(35,136,255,.16); }
+.icon-btn svg, .search svg, .live-refresh svg {
+  width: 18px; height: 18px; display: block; fill: none; stroke: currentColor;
+  stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+}
+.icon-btn.spin svg { animation: giro .8s linear infinite; }
+@keyframes giro { to { transform: rotate(360deg); } }
+
+.card[role="button"] { cursor: pointer; user-select: none; }
+.card-hint { color: #5f7390; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+.card-sub { margin-top: 3px; color: #5f7390; font-size: 10px; }
+
+.efetivo-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.head-actions { display: flex; align-items: center; gap: 9px; flex: 0 0 auto; }
+.live {
+  display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 11px;
+  border-radius: 99px; color: #4ade80; background: rgba(34,197,94,.10);
+  font-size: 10px; font-weight: 800; letter-spacing: .5px; white-space: nowrap;
+}
+.live i { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; animation: pulso 2s ease-in-out infinite; }
+.live.erro { color: #f87171; background: rgba(248,113,113,.10); }
+.live.erro i { background: #ef4444; box-shadow: 0 0 8px #ef4444; animation: none; }
+@keyframes pulso { 50% { opacity: .35; } }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 15px; }
+.search { position: relative; flex: 1 1 190px; min-width: 0; }
+.search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #6885a8; pointer-events: none; }
+.search input {
+  width: 100%; height: 40px; padding: 0 12px 0 38px; color: var(--text);
+  background: var(--surface-3); border: 1px solid var(--border); border-radius: 10px;
+  font: inherit; font-size: 13px; outline: none; -webkit-appearance: none; appearance: none;
+}
+.search input::placeholder { color: #5f7390; }
+.search input:focus { border-color: rgba(84,166,255,.45); }
+.chips { display: flex; gap: 6px; }
+.chip {
+  height: 40px; padding: 0 13px; border-radius: 10px; color: #9aa9bd;
+  background: rgba(130,160,200,.08); font-size: 11px; font-weight: 750; white-space: nowrap;
+}
+.chip.active { color: var(--blue-light); background: rgba(35,136,255,.17); }
+
+.member-list { margin-top: 12px; max-height: 560px; overflow-y: auto; padding-right: 2px; -webkit-overflow-scrolling: touch; }
+.member-list::-webkit-scrollbar { width: 6px; }
+.member-list::-webkit-scrollbar-thumb { background: rgba(130,160,200,.2); border-radius: 9px; }
+.group-title {
+  display: flex; align-items: center; gap: 9px; padding: 14px 4px 8px;
+  color: #71829a; font-size: 10px; font-weight: 800; letter-spacing: 1.5px;
+}
+.group-title:first-child { padding-top: 4px; }
+.group-title .count { padding: 2px 8px; border-radius: 99px; color: #9aa9bd; background: rgba(130,160,200,.1); letter-spacing: 0; }
+.group-title.on { color: #4ade80; }
+.group-title.on .count { color: #4ade80; background: rgba(34,197,94,.12); }
+.group-title.off { margin-top: 10px; border-top: 1px solid var(--border); }
+
+.member { display: flex; align-items: center; gap: 12px; padding: 9px 8px; border-radius: 11px; transition: background .15s ease; }
+.member:hover { background: rgba(35,136,255,.06); }
+.m-avatar {
+  position: relative; width: 42px; height: 42px; flex: 0 0 42px; display: grid; place-items: center;
+  border-radius: 50%; color: #fff; font-size: 14px; font-weight: 800; letter-spacing: .3px;
+}
+.m-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.m-dot { position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #0a1324; background: #4b5a70; }
+.m-dot.online { background: #22c55e; box-shadow: 0 0 8px rgba(34,197,94,.7); }
+.m-dot.pausa { background: #f59e0b; }
+.m-info { min-width: 0; flex: 1; }
+.m-name { overflow: hidden; color: var(--text); font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.m-meta { margin-top: 3px; overflow: hidden; color: var(--muted); font-size: 10.5px; text-overflow: ellipsis; white-space: nowrap; }
+.you { margin-left: 7px; padding: 2px 6px; border-radius: 6px; color: var(--blue-light); background: rgba(35,136,255,.15); font-size: 8.5px; font-weight: 800; letter-spacing: .8px; vertical-align: 1px; }
+.m-status { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: 0 0 auto; }
+.pill { padding: 3px 9px; border-radius: 99px; font-size: 9.5px; font-weight: 800; letter-spacing: .6px; }
+.pill.online { color: #4ade80; background: rgba(34,197,94,.12); }
+.pill.pausa { color: #fbbf24; background: rgba(245,158,11,.12); }
+.pill.offline { color: #7d8da3; background: rgba(130,160,200,.09); }
+.m-time { color: var(--muted); font-size: 10px; white-space: nowrap; }
+.member.offline .m-avatar { filter: saturate(.4) brightness(.78); }
+.member.offline .m-name { color: #a7b4c6; }
+
+.skel { display: flex; align-items: center; gap: 12px; padding: 9px 8px; }
+.skel i { display: block; border-radius: 99px; background: linear-gradient(90deg, rgba(130,160,200,.07), rgba(130,160,200,.15), rgba(130,160,200,.07)); background-size: 200% 100%; animation: brilho 1.4s linear infinite; }
+.skel .c { width: 42px; height: 42px; flex: 0 0 42px; }
+.skel .l { height: 10px; flex: 1; max-width: 55%; }
+@keyframes brilho { to { background-position: -200% 0; } }
+
+.side-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.bar { height: 8px; margin-top: 14px; overflow: hidden; border-radius: 99px; background: rgba(130,160,200,.12); }
+.bar i { display: block; width: 0; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #1764d0, #54a6ff); transition: width .6s ease; }
+.bar-label { display: flex; justify-content: space-between; margin-top: 8px; color: var(--muted); font-size: 10.5px; }
+.bar-label b { color: var(--text); }
+.stat-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; border-top: 1px solid var(--border); color: #aebbd0; font-size: 12px; }
+.stat-row:first-of-type { margin-top: 12px; }
+.stat-row b { color: var(--text); font-size: 13px; }
+.stat-row .d { display: inline-block; width: 8px; height: 8px; margin-right: 9px; border-radius: 50%; background: #4b5a70; }
+.stat-row .d.online { background: #22c55e; }
+.stat-row .d.pausa { background: #f59e0b; }
+.stat-row .d.blue { background: var(--blue-light); }
+
+.feed { margin-top: 10px; display: flex; flex-direction: column; }
+.feed-item { display: flex; gap: 11px; padding: 11px 0; border-top: 1px solid var(--border); }
+.feed-item:first-child { border-top: 0; }
+.feed-dot { width: 8px; height: 8px; flex: 0 0 8px; margin-top: 5px; border-radius: 50%; background: var(--blue-light); box-shadow: 0 0 8px rgba(84,166,255,.5); }
+.feed-text { color: #d3deee; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.feed-when { margin-top: 2px; color: var(--muted); font-size: 10px; }
+
+.sheet { position: fixed; inset: 0; z-index: 200; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(2,6,14,.78); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.sheet.open { display: flex; }
+.sheet-box { width: min(100%, 560px); max-height: 85vh; max-height: 85dvh; display: flex; flex-direction: column; border: 1px solid rgba(84,166,255,.25); border-radius: 18px; background: linear-gradient(145deg, #0d192c, #070f1d); box-shadow: 0 24px 70px rgba(0,0,0,.5); }
+.sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 19px 20px 13px; border-bottom: 1px solid var(--border); }
+.sheet-head h2 { font-size: 16px; font-weight: 850; }
+.sheet-head p { margin-top: 4px; color: var(--muted); font-size: 11px; }
+.sheet-body { padding: 10px 14px 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.item-row { display: flex; align-items: center; gap: 12px; padding: 11px 8px; border-bottom: 1px solid var(--border); }
+.item-row:last-child { border-bottom: 0; }
+.item-main { min-width: 0; flex: 1; }
+.item-title { color: var(--text); font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+.item-sub { margin-top: 3px; color: var(--muted); font-size: 10.5px; }
+.item-bar { height: 6px; margin-top: 8px; overflow: hidden; border-radius: 99px; background: rgba(130,160,200,.12); }
+.item-bar i { display: block; height: 100%; background: linear-gradient(90deg, #1764d0, #54a6ff); }
+  /* Aba Equipe: só o efetivo, em tela cheia */
+.equipe-view { display: none; }
+body[data-view="equipe"] .equipe-view { display: block; }
+body[data-view="equipe"] .cards,
+body[data-view="equipe"] .content-grid { display: none; }
+body[data-view="equipe"] .member-list { max-height: none; }
+@media (min-width: 901px) { .content-grid.duo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Divisor OFFLINE centralizado e lista dentro da janela */
+.group-title.off { justify-content: center; gap: 12px; border-top: 0; margin-top: 14px; padding-top: 10px; }
+.group-title.off::before, .group-title.off::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+.sheet-box.wide { width: min(100%, 620px); }
+.sheet-body .toolbar { margin-top: 6px; }
+.sheet-body .member-list { max-height: none; overflow: visible; }
+
+@media (max-width: 900px) {
+  .sheet { align-items: flex-end; padding: 0; }
+  .sheet-box { width: 100%; max-height: 88vh; max-height: 88dvh; border-radius: 18px 18px 0 0; border-bottom: 0; }
+  .member-list { max-height: 480px; }
+  .m-avatar { width: 40px; height: 40px; flex-basis: 40px; }
+  .chips { width: 100%; }
+  .chip { flex: 1; }
+}
+@media (max-width: 390px) {
+  .topbar-right { gap: 8px; }
+  .icon-btn { width: 34px; height: 34px; flex-basis: 34px; }
+  .live { padding: 0 8px; }
+  .m-time { font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) { .live i, .skel i, .icon-btn.spin svg { animation: none !important; } }
+
 </style>
 </head>
 
-<body>
+<body data-view="painel">
 <div class="app">
 
 <header class="topbar">
@@ -393,13 +549,16 @@ button:focus-visible { outline: 2px solid var(--blue-light); outline-offset: 3px
     </div>
   </div>
 
-  <div class="profile">
-    <div class="avatar" id="avatar">I</div>
-    <div class="profile-info">
-      <div class="profile-name" id="memberName">Carregando...</div>
-      <div class="profile-meta">Matrícula: <span id="memberMatricula">—</span></div>
-      <div class="profile-meta profile-role" id="memberCargo">—</div>
+  <div class="topbar-right">
+    <div class="profile">
+      <div class="avatar" id="avatar">I</div>
+      <div class="profile-info">
+        <div class="profile-name" id="memberName">Carregando...</div>
+        <div class="profile-meta">Matrícula: <span id="memberMatricula">—</span></div>
+        <div class="profile-meta profile-role" id="memberCargo">—</div>
+      </div>
     </div>
+    <button class="icon-btn" id="btnSair" type="button" aria-label="Sair" title="Sair"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>
   </div>
 </header>
 
@@ -417,48 +576,66 @@ button:focus-visible { outline: 2px solid var(--blue-light); outline-offset: 3px
   </section>
 
   <section class="cards">
-    <article class="card">
-      <div class="card-top"><div class="card-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div></div>
+    <article class="card" role="button" tabindex="0" data-card="ativos">
+      <div class="card-top"><div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><span class="card-hint">VER</span></div>
       <div class="card-value" id="totalMembros">--</div>
       <div class="card-label">Membros ativos</div>
+      <div class="card-sub" id="subMembros">&nbsp;</div>
     </article>
 
-    <article class="card">
-      <div class="card-top"><div class="card-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div></div>
+    <article class="card" role="button" tabindex="0" data-card="presencas">
+      <div class="card-top"><div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><span class="card-hint">VER</span></div>
       <div class="card-value" id="totalPresencas">--</div>
       <div class="card-label">Presenças hoje</div>
+      <div class="card-sub" id="subPresencas">&nbsp;</div>
     </article>
 
-    <article class="card">
-      <div class="card-top"><div class="card-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6M9 9h6M9 13h6M9 17h4"/></svg></div></div>
+    <article class="card" role="button" tabindex="0" data-card="tickets">
+      <div class="card-top"><div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6M9 9h6M9 13h6M9 17h4"/></svg></div><span class="card-hint">VER</span></div>
       <div class="card-value" id="totalTickets">--</div>
       <div class="card-label">Tickets abertos</div>
+      <div class="card-sub">&nbsp;</div>
     </article>
 
-    <article class="card">
-      <div class="card-top"><div class="card-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div></div>
+    <article class="card" role="button" tabindex="0" data-card="metas">
+      <div class="card-top"><div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div><span class="card-hint">VER</span></div>
       <div class="card-value" id="totalMetas">--</div>
       <div class="card-label">Metas pendentes</div>
+      <div class="card-sub">&nbsp;</div>
     </article>
   </section>
 
-  <section class="content-grid">
+  <section class="content-grid duo">
+    <div class="panel">
+      <div class="panel-title">Resumo</div>
+      <div class="panel-subtitle">Situação do efetivo agora</div>
+      <div class="bar"><i id="barraServico"></i></div>
+      <div class="bar-label"><span>Em serviço</span><span><b id="barraTexto">—</b></span></div>
+      <div class="stat-row"><span><i class="d online"></i>Online</span><b id="stOnline">—</b></div>
+      <div class="stat-row"><span><i class="d pausa"></i>Em pausa</span><b id="stPausa">—</b></div>
+      <div class="stat-row"><span><i class="d"></i>Offline</span><b id="stOffline">—</b></div>
+      <div class="stat-row"><span><i class="d blue"></i>Total de membros</span><b id="stTotal">—</b></div>
+    </div>
     <div class="panel">
       <div class="panel-title">Atividade recente</div>
       <div class="panel-subtitle">Últimas movimentações registradas</div>
-      <div class="empty">
-        <div class="empty-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
-        <div class="empty-text">Nenhuma atividade registrada.</div>
-      </div>
+      <div id="listaAtividade"></div>
     </div>
+  </section>
 
-    <div class="panel">
-      <div class="panel-title">Resumo</div>
-      <div class="panel-subtitle">Situação geral do sistema</div>
-      <div class="empty">
-        <div class="empty-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></div>
-        <div class="empty-text">Os dados serão carregados do banco.</div>
+  <section class="equipe-view">
+    <div class="panel" id="painelEfetivo">
+      <div class="efetivo-head">
+        <div>
+          <div class="panel-title">Efetivo</div>
+          <div class="panel-subtitle" id="efetivoSub">Quem bateu ponto aparece online</div>
+        </div>
+        <div class="head-actions">
+          <span class="live" id="liveStatus"><i></i><span id="liveTexto">Ao vivo</span></span>
+          <button class="icon-btn" id="btnAtualizar" type="button" aria-label="Atualizar" title="Atualizar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+        </div>
       </div>
+      <div id="efetivoCorpo"></div>
     </div>
   </section>
 </main>
@@ -469,66 +646,542 @@ button:focus-visible { outline: 2px solid var(--blue-light); outline-offset: 3px
   <button class="bottom-item" data-page="equipe"><span class="nav-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>Equipe</span></button>
 </nav>
 
+
+<div class="sheet" id="sheet" aria-hidden="true">
+  <div class="sheet-box" role="dialog" aria-modal="true" aria-labelledby="sheetTitulo">
+    <div class="sheet-head">
+      <div>
+        <h2 id="sheetTitulo">—</h2>
+        <p id="sheetSub"></p>
+      </div>
+      <button class="icon-btn" id="sheetFechar" type="button" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="sheet-body" id="sheetCorpo"></div>
+  </div>
+</div>
+
 </div>
 
 <script>
 const pages = {
   painel: { title: "Painel", description: "Visão geral da organização." },
   ponto: { title: "Ponto", description: "Sua frequência e registros." },
-  equipe: { title: "Equipe", description: "Membros e organização." }
+  equipe: { title: "Equipe", description: "Todo o efetivo da organização." }
 };
 
-function navigate(page) {
-  if (!pages[page]) return;
+const ROTULO = { online: "ONLINE", pausa: "EM PAUSA", offline: "OFFLINE" };
+const estado = {
+  membros: [], tickets: [], metas: [], atividade: [], resumo: {},
+  eu: null, offsetMs: 0, filtro: "todos", busca: "", carregou: false, erro: false
+};
 
-  document.getElementById("pageTitle").textContent = pages[page].title;
-  document.getElementById("pageDescription").textContent = pages[page].description;
+const $ = (id) => document.getElementById(id);
 
-  document.querySelectorAll("[data-page]").forEach(button => {
-    button.classList.toggle("active", button.dataset.page === page);
-  });
+function el(tag, cls, txt) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (txt != null) e.textContent = txt;
+  return e;
 }
 
-document.querySelectorAll("[data-page]").forEach(button => {
-  button.addEventListener("click", () => { if (button.dataset.page === "ponto") { window.location.href = "bate-ponto.html"; return; } navigate(button.dataset.page); });
+/* ---------- navegação ---------- */
+function navigate(page) {
+  if (!pages[page]) return;
+  document.body.dataset.view = page;
+  $("pageTitle").textContent = pages[page].title;
+  $("pageDescription").textContent = pages[page].description;
+  document.querySelectorAll("[data-page]").forEach((b) => {
+    b.classList.toggle("active", b.dataset.page === page);
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.querySelectorAll("[data-page]").forEach((button) => {
+  button.addEventListener("click", () => {
+    if (button.dataset.page === "ponto") { window.location.href = "bate-ponto.html"; return; }
+    navigate(button.dataset.page);
+  });
 });
 
-/* Dados do membro enviados pelo login */
-function carregarMembro() {
-  let sessao = null;
-
+/* ---------- sessão (dados locais do login) ---------- */
+function lerSessaoLocal() {
   try {
-    const salvo = localStorage.getItem("rh_italia_sessao");
-    const temporario = sessionStorage.getItem("rh_italia_sessao");
-    sessao = salvo || temporario;
-    sessao = sessao ? JSON.parse(sessao) : null;
-  } catch (error) {
-    console.error("Não foi possível ler a sessão local:", error);
-  }
+    const bruto = localStorage.getItem("rh_italia_sessao") || sessionStorage.getItem("rh_italia_sessao");
+    return bruto ? JSON.parse(bruto) : null;
+  } catch (e) { return null; }
+}
 
-  const membro = sessao && sessao.membro ? sessao.membro : null;
+function limparSessao() {
+  try { localStorage.removeItem("rh_italia_sessao"); } catch (e) {}
+  try { sessionStorage.removeItem("rh_italia_sessao"); } catch (e) {}
+}
 
+function pintarPerfil(membro) {
   if (!membro) {
-    document.getElementById("memberName").textContent = "Sessão não encontrada";
-    document.getElementById("memberMatricula").textContent = "—";
-    document.getElementById("memberCargo").textContent = "Acesse novamente pelo login";
-    document.getElementById("avatar").textContent = "I";
+    $("memberName").textContent = "Sessão não encontrada";
+    $("memberMatricula").textContent = "—";
+    $("memberCargo").textContent = "Acesse novamente pelo login";
+    return;
+  }
+  const nome = String(membro.nome || "Membro");
+  $("memberName").textContent = nome;
+  $("memberMatricula").textContent = String(membro.passaporte || "—");
+  $("memberCargo").textContent = String(membro.cargo || "Integrante");
+
+  const av = $("avatar");
+  av.textContent = "";
+  const foto = fotoSegura(membro.foto);
+  if (foto) {
+    const img = document.createElement("img");
+    img.src = foto; img.alt = ""; img.referrerPolicy = "no-referrer";
+    img.onerror = () => { img.remove(); av.textContent = inicial(nome); };
+    av.appendChild(img);
+  } else {
+    av.textContent = inicial(nome);
+  }
+}
+
+function inicial(nome) { return (String(nome).trim().charAt(0) || "I").toUpperCase(); }
+
+function carregarMembro() {
+  const sessao = lerSessaoLocal();
+  const membro = sessao && sessao.membro ? sessao.membro : null;
+  if (membro) estado.eu = { passaporte: String(membro.passaporte || ""), nome: membro.nome, cargo: membro.cargo };
+  pintarPerfil(membro);
+  }
+  /* ---------- utilidades ---------- */
+function fotoSegura(url) {
+  if (typeof url !== "string") return "";
+  if (/^https:\/\/[^\s"'<>]+$/i.test(url) && url.length < 600) return url;
+  if (/^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/.test(url) && url.length < 400000) return url;
+  return "";
+}
+
+function iniciais(nome) {
+  const p = String(nome).trim().split(/\s+/).filter(Boolean);
+  if (!p.length) return "?";
+  return ((p[0][0] || "") + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase();
+}
+
+function corAvatar(nome) {
+  let h = 0;
+  for (const c of String(nome)) h = (h * 31 + c.charCodeAt(0)) % 360;
+  return `linear-gradient(145deg, hsl(${h} 42% 36%), hsl(${(h + 30) % 360} 45% 22%))`;
+}
+
+const agoraMs = () => Date.now() + estado.offsetMs;
+const tsOf = (iso) => { const t = Date.parse(iso); return Number.isFinite(t) ? t : null; };
+
+function hora(iso) {
+  const t = tsOf(iso);
+  if (t == null) return "";
+  return new Date(t).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" });
+}
+
+function duracao(ms) {
+  const min = Math.max(0, Math.floor(ms / 60000));
+  if (min < 1) return "menos de 1 min";
+  if (min < 60) return `${min} min`;
+  const h = Math.floor(min / 60), m = min % 60;
+  return m ? `${h}h ${m}min` : `${h}h`;
+}
+
+function tempoRel(iso) {
+  const t = tsOf(iso);
+  if (t == null) return "";
+  const min = Math.floor((agoraMs() - t) / 60000);
+  if (min < 1) return "agora";
+  if (min < 60) return `há ${min} min`;
+  if (min < 1440) return `há ${Math.floor(min / 60)} h`;
+  return new Date(t).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit" });
+}
+
+const ordenar = (a, b) => a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" });
+
+/* ---------- linha de membro ---------- */
+function montarAvatar(m) {
+  const box = el("div", "m-avatar");
+  box.style.background = corAvatar(m.nome);
+  const foto = fotoSegura(m.foto);
+  if (foto) {
+    const img = document.createElement("img");
+    img.src = foto; img.alt = ""; img.loading = "lazy"; img.referrerPolicy = "no-referrer";
+    img.onerror = () => { img.remove(); box.insertBefore(document.createTextNode(iniciais(m.nome)), box.firstChild); };
+    box.appendChild(img);
+  } else {
+    box.appendChild(document.createTextNode(iniciais(m.nome)));
+  }
+  box.appendChild(el("span", "m-dot " + m.status));
+  return box;
+}
+
+function detalheTempo(m) {
+  if (m.status === "online") {
+    const t = tsOf(m.desde);
+    if (t == null) return "";
+    const ms = agoraMs() - t;
+    return ms < 60000 ? "agora" : `há ${duracao(ms)}`;
+  }
+  if (m.status === "pausa") {
+    const t = tsOf(m.pausaDesde);
+    return t == null ? "pausado" : `pausa há ${duracao(agoraMs() - t)}`;
+  }
+  if (m.saida && hora(m.saida)) return `saiu às ${hora(m.saida)}`;
+  return "sem ponto hoje";
+}
+
+function linhaMembro(m) {
+  const row = el("div", "member" + (m.status === "offline" ? " offline" : ""));
+  row.appendChild(montarAvatar(m));
+
+  const info = el("div", "m-info");
+  const nome = el("div", "m-name", m.nome);
+  if (estado.eu && m.passaporte === estado.eu.passaporte) nome.appendChild(el("span", "you", "VOCÊ"));
+  info.appendChild(nome);
+  info.appendChild(el("div", "m-meta", `${m.cargo} · ${m.passaporte}`));
+  row.appendChild(info);
+
+  const st = el("div", "m-status");
+  st.appendChild(el("span", "pill " + m.status, ROTULO[m.status]));
+  st.appendChild(el("span", "m-time", detalheTempo(m)));
+  row.appendChild(st);
+  return row;
+}
+
+function vazio(texto) {
+  const box = el("div", "empty");
+  box.appendChild(el("div", "empty-text", texto));
+  return box;
+}
+
+/* ---------- renderização ---------- */
+function contagens() {
+  const online = estado.membros.filter((m) => m.status === "online").length;
+  const pausa = estado.membros.filter((m) => m.status === "pausa").length;
+  const total = estado.membros.length;
+  const presentes = estado.membros.filter((m) => m.presenteHoje || m.status !== "offline").length;
+  return { online, pausa, offline: total - online - pausa, ativos: online + pausa, total, presentes };
+}
+
+function renderCards() {
+  const c = contagens();
+  const tem = estado.carregou;
+  $("totalMembros").textContent = tem ? c.ativos : "--";
+  $("subMembros").textContent = tem ? `de ${c.total} membros` : "\u00a0";
+  $("totalPresencas").textContent = tem ? c.presentes : "--";
+  $("subPresencas").textContent = tem && c.total ? `${Math.round((c.presentes / c.total) * 100)}% do efetivo` : "\u00a0";
+
+  const t = estado.resumo.ticketsAbertos;
+  const mt = estado.resumo.metasPendentes;
+  $("totalTickets").textContent = tem ? (Number.isFinite(t) ? t : estado.tickets.length) : "--";
+  $("totalMetas").textContent = tem ? (Number.isFinite(mt) ? mt : estado.metas.length) : "--";
+}
+
+function renderResumo() {
+  const c = contagens();
+  const tem = estado.carregou;
+  const pct = tem && c.total ? Math.round((c.ativos / c.total) * 100) : 0;
+  $("barraServico").style.width = pct + "%";
+  $("barraTexto").textContent = tem ? `${c.ativos} de ${c.total} (${pct}%)` : "—";
+  $("stOnline").textContent = tem ? c.online : "—";
+  $("stPausa").textContent = tem ? c.pausa : "—";
+  $("stOffline").textContent = tem ? c.offline : "—";
+  $("stTotal").textContent = tem ? c.total : "—";
+}
+
+function renderAtividade() {
+  const box = $("listaAtividade");
+  if (!estado.carregou || !estado.atividade.length) {
+    box.replaceChildren(vazio(estado.carregou ? "Nenhuma atividade registrada." : "Carregando..."));
+    return;
+  }
+  const feed = el("div", "feed");
+  estado.atividade.slice(0, 12).forEach((a) => {
+    const item = el("div", "feed-item");
+    item.appendChild(el("span", "feed-dot"));
+    const corpo = el("div");
+    corpo.appendChild(el("div", "feed-text", a.texto));
+    const quando = tempoRel(a.quando);
+    if (quando) corpo.appendChild(el("div", "feed-when", quando));
+    item.appendChild(corpo);
+    feed.appendChild(item);
+  });
+  box.replaceChildren(feed);
+}
+
+const redesenhos = new Set();
+function renderEfetivo() { redesenhos.forEach((f) => f()); }
+
+function montarLista(lista, st) {
+  if (!estado.carregou) {
+    const frag = document.createDocumentFragment();
+    if (estado.erro) {
+      frag.appendChild(vazio("Não foi possível carregar o efetivo agora. Toque em atualizar para tentar de novo."));
+    } else {
+      for (let i = 0; i < 6; i++) {
+        const s = el("div", "skel");
+        s.appendChild(el("i", "c")); s.appendChild(el("i", "l"));
+        frag.appendChild(s);
+      }
+    }
+    lista.replaceChildren(frag);
     return;
   }
 
-  const nome = membro.nome || "Membro";
-  const passaporte = membro.passaporte || "—";
-  const cargo = membro.cargo || "Integrante";
+  const q = st.busca.trim().toLowerCase();
+  const filtrados = estado.membros.filter((m) =>
+    !q || m.nome.toLowerCase().includes(q) || m.cargo.toLowerCase().includes(q) || m.passaporte.includes(q)
+  );
+  const on = filtrados.filter((m) => m.status !== "offline").sort(ordenar);
+  const off = filtrados.filter((m) => m.status === "offline").sort(ordenar);
+  const frag = document.createDocumentFragment();
 
-  document.getElementById("memberName").textContent = nome;
-  document.getElementById("memberMatricula").textContent = passaporte;
-  document.getElementById("memberCargo").textContent = cargo;
+  if (st.filtro !== "offline") {
+    const t = el("div", "group-title on");
+    t.appendChild(document.createTextNode("ONLINE"));
+    t.appendChild(el("span", "count", String(on.length)));
+    frag.appendChild(t);
+    if (on.length) on.forEach((m) => frag.appendChild(linhaMembro(m)));
+    else frag.appendChild(vazio(q ? "Ninguém online com essa busca." : "Ninguém bateu ponto ainda."));
+  }
 
-  const avatar = document.getElementById("avatar");
-  avatar.textContent = nome.trim().charAt(0).toUpperCase() || "I";
+  if (st.filtro !== "online") {
+    const t = el("div", "group-title off");
+    t.appendChild(document.createTextNode("OFFLINE"));
+    t.appendChild(el("span", "count", String(off.length)));
+    frag.appendChild(t);
+    if (off.length) off.forEach((m) => frag.appendChild(linhaMembro(m)));
+    else frag.appendChild(vazio(q ? "Ninguém offline com essa busca." : "Todos estão online."));
+  }
+
+  lista.replaceChildren(frag);
 }
 
+/* barra de busca + filtros + lista (usada na janela e na aba Equipe) */
+function criarEfetivo(destino, st, aoDesenhar) {
+  const barra = el("div", "toolbar");
+
+  const busca = el("label", "search");
+  busca.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+  const campo = document.createElement("input");
+  campo.type = "search"; campo.placeholder = "Buscar por nome, cargo ou passaporte";
+  campo.autocomplete = "off"; campo.maxLength = 60; campo.value = st.busca;
+  busca.appendChild(campo);
+  barra.appendChild(busca);
+
+  const chips = el("div", "chips");
+  const botoes = [["todos", "Todos"], ["online", "Online"], ["offline", "Offline"]].map(([valor, rotulo]) => {
+    const b = el("button", "chip" + (st.filtro === valor ? " active" : ""), rotulo);
+    b.type = "button";
+    chips.appendChild(b);
+    return [valor, b];
+  });
+  barra.appendChild(chips);
+
+  const lista = el("div", "member-list");
+  destino.replaceChildren(barra, lista);
+
+  const desenhar = () => { montarLista(lista, st); if (aoDesenhar) aoDesenhar(); };
+
+  campo.addEventListener("input", () => { st.busca = campo.value; desenhar(); });
+  botoes.forEach(([valor, b]) => b.addEventListener("click", () => {
+    st.filtro = valor;
+    botoes.forEach(([v, x]) => x.classList.toggle("active", v === valor));
+    desenhar();
+  }));
+
+  return desenhar;
+}
+
+function renderTudo() {
+  renderCards(); renderResumo(); renderAtividade(); renderEfetivo();
+  const c = contagens();
+  $("efetivoSub").textContent = estado.carregou
+    ? `${c.ativos} online · ${c.offline} offline`
+    : "Quem bateu ponto aparece online";
+}
+
+function statusConexao(ok) {
+  const live = $("liveStatus");
+  live.classList.toggle("erro", !ok);
+  $("liveTexto").textContent = ok
+    ? "Atualizado " + new Date().toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" })
+    : "Sem conexão";
+}
+
+/* ---------- dados do servidor ---------- */
+const textoSeguro = (v, max) => String(v == null ? "" : v).slice(0, max);
+
+function normalizarMembro(m) {
+  const status = ["online", "pausa", "offline"].includes(m && m.status) ? m.status : "offline";
+  return {
+    passaporte: textoSeguro(m && m.passaporte, 20),
+    nome: textoSeguro(m && m.nome, 100) || "Integrante",
+    cargo: textoSeguro(m && m.cargo, 80) || "Membro",
+    foto: m && m.foto,
+    status,
+    presenteHoje: !!(m && m.presenteHoje),
+    desde: m && m.desde, pausaDesde: m && m.pausaDesde, saida: m && m.saida
+  };
+}
+
+let carregando = false;
+
+async function carregar() {
+  if (carregando) return;
+  carregando = true;
+  const btn = $("btnAtualizar");
+  btn.classList.add("spin");
+
+  try {
+    const r = await fetch("/api/painel", {
+      credentials: "same-origin", cache: "no-store", headers: { Accept: "application/json" }
+    });
+
+    if (r.status === 401) { limparSessao(); window.location.replace("index.html"); return; }
+    if (!r.ok) throw new Error("http " + r.status);
+
+    const d = await r.json();
+    if (!d || d.ok !== true || !Array.isArray(d.membros)) throw new Error("resposta inválida");
+
+    const srv = tsOf(d.agora);
+    estado.offsetMs = srv != null ? srv - Date.now() : 0;
+    estado.membros = d.membros.map(normalizarMembro);
+    estado.resumo = d.resumo || {};
+    estado.tickets = Array.isArray(d.tickets) ? d.tickets : [];
+    estado.metas = Array.isArray(d.metas) ? d.metas : [];
+    estado.atividade = (Array.isArray(d.atividade) ? d.atividade : []).map((a) => ({
+      texto: textoSeguro(a && a.texto, 200), quando: a && a.quando
+    }));
+
+    if (d.eu && d.eu.passaporte) {
+      estado.eu = { passaporte: String(d.eu.passaporte), nome: d.eu.nome, cargo: d.eu.cargo };
+      pintarPerfil(d.eu);
+    }
+
+    estado.carregou = true;
+    estado.erro = false;
+    statusConexao(true);
+  } catch (e) {
+    console.error("Painel:", e);
+    estado.erro = true;
+    statusConexao(false);
+  } finally {
+    carregando = false;
+    btn.classList.remove("spin");
+    renderTudo();
+  }
+}
+
+/* ---------- janelas de detalhe ---------- */
+function abrirJanela(titulo, sub, corpo) {
+  document.querySelector(".sheet-box").classList.toggle("wide", titulo === "Membros ativos");
+  $("sheetTitulo").textContent = titulo;
+  $("sheetSub").textContent = sub;
+  $("sheetCorpo").replaceChildren(corpo);
+  $("sheet").classList.add("open");
+  $("sheet").setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+}
+
+function fecharJanela() {
+  if (estado.sheetRefresh) { redesenhos.delete(estado.sheetRefresh); estado.sheetRefresh = null; }
+  $("sheet").classList.remove("open");
+  $("sheet").setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+}
+
+function abrirCard(tipo) {
+  if (tipo === "ativos") {
+    const corpo = el("div");
+    const desenhar = criarEfetivo(corpo, { filtro: "todos", busca: "" }, () => {
+      const c = contagens();
+      $("sheetSub").textContent = estado.carregou ? `${c.ativos} online · ${c.offline} offline` : "";
+    });
+    abrirJanela("Membros ativos", "", corpo);
+    estado.sheetRefresh = desenhar;
+    redesenhos.add(desenhar);
+    desenhar();
+    return;
+  }
+
+  if (!estado.carregou) { carregar(); return; }
+
+  const corpo = el("div");
+
+  if (tipo === "presencas") {
+    const lista = estado.membros.filter((m) => m.presenteHoje || m.status !== "offline").sort(ordenar);
+    if (lista.length) lista.forEach((m) => corpo.appendChild(linhaMembro(m)));
+    else corpo.appendChild(vazio("Ninguém bateu ponto hoje."));
+    abrirJanela("Presenças hoje", `${lista.length} de ${estado.membros.length} membros bateram ponto`, corpo);
+  }
+
+  if (tipo === "tickets") {
+    if (estado.tickets.length) {
+      estado.tickets.slice(0, 50).forEach((t) => {
+        const r = el("div", "item-row");
+        const main = el("div", "item-main");
+        main.appendChild(el("div", "item-title", textoSeguro(t.titulo, 140) || "Ticket"));
+        const partes = [textoSeguro(t.autor, 60), textoSeguro(t.status, 30), tempoRel(t.criado)].filter(Boolean);
+        main.appendChild(el("div", "item-sub", partes.join(" · ")));
+        r.appendChild(main);
+        corpo.appendChild(r);
+      });
+    } else corpo.appendChild(vazio("Nenhum ticket aberto."));
+    abrirJanela("Tickets abertos", `${estado.tickets.length} em aberto`, corpo);
+  }
+
+  if (tipo === "metas") {
+    if (estado.metas.length) {
+      estado.metas.slice(0, 50).forEach((m) => {
+        const r = el("div", "item-row");
+        const main = el("div", "item-main");
+        main.appendChild(el("div", "item-title", textoSeguro(m.titulo, 140) || "Meta"));
+        const prog = Math.max(0, Math.min(100, Number(m.progresso) || 0));
+        main.appendChild(el("div", "item-sub", [textoSeguro(m.responsavel, 60), `${prog}%`].filter(Boolean).join(" · ")));
+        const barra = el("div", "item-bar");
+        const i = document.createElement("i");
+        i.style.width = prog + "%";
+        barra.appendChild(i);
+        main.appendChild(barra);
+        r.appendChild(main);
+        corpo.appendChild(r);
+      });
+    } else corpo.appendChild(vazio("Nenhuma meta pendente."));
+    abrirJanela("Metas pendentes", `${estado.metas.length} pendentes`, corpo);
+  }
+}
+
+document.querySelectorAll("[data-card]").forEach((card) => {
+  card.addEventListener("click", () => abrirCard(card.dataset.card));
+  card.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); abrirCard(card.dataset.card); }
+  });
+});
+
+$("sheetFechar").addEventListener("click", fecharJanela);
+$("sheet").addEventListener("click", (ev) => { if (ev.target === $("sheet")) fecharJanela(); });
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") fecharJanela(); });
+
+/* ---------- busca, filtros, atualizar, sair ---------- */
+$("btnAtualizar").addEventListener("click", carregar);
+
+$("btnSair").addEventListener("click", async () => {
+  try { await fetch("/api/logout", { method: "POST", credentials: "same-origin" }); } catch (e) {}
+  limparSessao();
+  window.location.replace("index.html");
+});
+
+/* ---------- início ---------- */
+redesenhos.add(criarEfetivo($("efetivoCorpo"), { filtro: "todos", busca: "" }));
 carregarMembro();
+renderTudo();
+carregar();
+
+setInterval(() => { if (!document.hidden) carregar(); }, 30000);
+setInterval(() => { if (!document.hidden && estado.carregou) { renderEfetivo(); renderAtividade(); } }, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) carregar(); });
+window.addEventListener("pageshow", (ev) => { if (ev.persisted) carregar(); });
 </script>
 </body>
 </html>

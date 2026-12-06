@@ -1,4 +1,6 @@
 const SESSION_COOKIE = "rh_italia_session";
+const FUSO_BRASILIA_MS = 3 * 60 * 60 * 1000;   // Brasília = UTC-3
+const JORNADA_MAX_MS = 24 * 60 * 60 * 1000;    // ponto aberto há mais de 24h é tratado como esquecido
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -62,45 +64,30 @@ async function verificarSessao(request, secret) {
   }
 }
 
-function exigirAmbiente(env) {
-  return Boolean(env.DB && env.RH_SESSION_SECRET);
+// Meia-noite de hoje no horário de Brasília, em milissegundos UTC
+function inicioDoDia(agoraMs) {
+  return Math.floor((agoraMs - FUSO_BRASILIA_MS) / 86400000) * 86400000 + FUSO_BRASILIA_MS;
 }
 
-async function buscarMembro(db, passaporte) {
-  return db.prepare(`
-    SELECT passaporte, nome, cargo
-    FROM membros
-    WHERE passaporte = ?
-    LIMIT 1
-  `).bind(passaporte).first();
+async function consultar(db, sql, ...params) {
+  try {
+    const resultado = await db.prepare(sql).bind(...params).all();
+    return resultado.results || [];
+  } catch (error) {
+    console.error("Consulta falhou:", error?.message || error);
+    return null;
+  }
 }
 
-async function estadoPonto(db, passaporte) {
-  const jornada = await db.prepare(`
-    SELECT *
-    FROM ponto_jornadas
-    WHERE passaporte = ?
-      AND status = 'em_andamento'
-    ORDER BY id DESC
-    LIMIT 1
-  `).bind(passaporte).first();
-
-  const historico = await db.prepare(`
-    SELECT *
-    FROM ponto_jornadas
-    WHERE passaporte = ?
-    ORDER BY id DESC
-    LIMIT 30
-  `).bind(passaporte).all();
-
-  return {
-    jornada: jornada || null,
-    historico: historico.results || []
-  };
-}
+const TEXTO_EVENTO = {
+  inicio: "iniciou o ponto",
+  pausa: "entrou em pausa",
+  retorno: "retornou da pausa",
+  encerramento: "encerrou o ponto"
+};
 
 export async function onRequestGet({ request, env }) {
-  if (!exigirAmbiente(env)) {
+  if (!env.DB || !env.RH_SESSION_SECRET) {
     return json({ erro: "Servidor não configurado." }, 503);
   }
 
@@ -108,217 +95,148 @@ export async function onRequestGet({ request, env }) {
   if (!sessao) return json({ erro: "Sessão inválida ou expirada." }, 401);
 
   try {
-    const dados = await estadoPonto(env.DB, sessao.sub);
-    return json({
-      sucesso: true,
-      membro: {
-        passaporte: sessao.sub,
-        nome: sessao.nome,
-        cargo: sessao.cargo
-      },
-      ...dados
-    });
-  } catch (error) {
-    console.error("Erro ao consultar ponto:", error);
-    return json({ erro: "Não foi possível consultar o ponto." }, 500);
-  }
-}
-
-export async function onRequestPost({ request, env }) {
-  if (!exigirAmbiente(env)) {
-    return json({ erro: "Servidor não configurado." }, 503);
-  }
-
-  const origem = request.headers.get("Origin");
-  if (origem && origem !== new URL(request.url).origin) {
-    return json({ erro: "Origem não autorizada." }, 403);
-  }
-
-  const sessao = await verificarSessao(request, env.RH_SESSION_SECRET);
-  if (!sessao) return json({ erro: "Sessão inválida ou expirada." }, 401);
-
-  try {
-    const body = await request.json();
-    const acao = String(body?.acao || "").toLowerCase();
-
-    const permitidas = ["inicio", "pausa", "retorno", "encerramento"];
-    if (!permitidas.includes(acao)) {
-      return json({ erro: "Ação inválida." }, 400);
-    }
-
     const db = env.DB;
-    const passaporte = sessao.sub;
-    const membro = await buscarMembro(db, passaporte);
+    const agora = Date.now();
+    const diaIso = new Date(inicioDoDia(agora)).toISOString();
 
-    if (!membro) {
-      return json({ erro: "Cadastro do membro não encontrado." }, 404);
+    const [membrosDb, jornadas, ultimosEventos, fotosDb, eventos] = await Promise.all([
+      consultar(db, "SELECT passaporte, nome, cargo FROM membros"),
+      consultar(
+        db,
+        `SELECT id, passaporte, nome_membro, cargo_membro, inicio_em, encerramento_em, status
+         FROM ponto_jornadas
+         WHERE status = 'em_andamento' OR inicio_em >= ? OR encerramento_em >= ?`,
+        diaIso, diaIso
+      ),
+      consultar(
+        db,
+        `SELECT jornada_id, tipo, registrado_em
+         FROM ponto_eventos
+         WHERE id IN (
+           SELECT MAX(id) FROM ponto_eventos
+           WHERE jornada_id IN (SELECT id FROM ponto_jornadas WHERE status = 'em_andamento')
+           GROUP BY jornada_id
+         )`
+      ),
+      consultar(db, "SELECT passaporte, foto FROM membros WHERE foto IS NOT NULL AND foto != ''"),
+      consultar(
+        db,
+        `SELECT e.tipo, e.registrado_em, j.nome_membro
+         FROM ponto_eventos e
+         JOIN ponto_jornadas j ON j.id = e.jornada_id
+         ORDER BY e.id DESC
+         LIMIT 12`
+      )
+    ]);
+
+    if (jornadas === null) {
+      return json({ erro: "Não foi possível consultar o ponto." }, 500);
     }
 
-    const agora = new Date().toISOString();
+    // 1) Quem existe: cadastro de membros + qualquer um que já tenha ponto hoje
+    const pessoas = new Map();
 
-    const controle = await db.prepare(`
-      SELECT bloqueado_ate
-      FROM ponto_controle
-      WHERE passaporte = ?
-    `).bind(passaporte).first();
-
-    if (
-      controle?.bloqueado_ate &&
-      new Date(controle.bloqueado_ate).getTime() > Date.now()
-    ) {
-      return json({ erro: "Aguarde antes de registrar outra ação." }, 429);
+    for (const m of membrosDb || []) {
+      const p = String(m.passaporte ?? "").trim();
+      if (!p) continue;
+      pessoas.set(p, { passaporte: p, nome: m.nome, cargo: m.cargo });
     }
 
-    const jornada = await db.prepare(`
-      SELECT *
-      FROM ponto_jornadas
-      WHERE passaporte = ?
-        AND status = 'em_andamento'
-      ORDER BY id DESC
-      LIMIT 1
-    `).bind(passaporte).first();
-
-    if (acao === "inicio") {
-      if (jornada) {
-        return json({ erro: "Você já possui um ponto em andamento." }, 409);
+    for (const j of jornadas) {
+      const p = String(j.passaporte ?? "").trim();
+      if (p && !pessoas.has(p)) {
+        pessoas.set(p, { passaporte: p, nome: j.nome_membro, cargo: j.cargo_membro });
       }
-
-      const resultado = await db.prepare(`
-        INSERT INTO ponto_jornadas
-          (passaporte, nome_membro, cargo_membro, inicio_em, status,
-           segundos_trabalhados, segundos_pausados, criado_em, atualizado_em)
-        VALUES (?, ?, ?, ?, 'em_andamento', 0, 0, ?, ?)
-      `).bind(
-        passaporte,
-        membro.nome,
-        membro.cargo,
-        agora,
-        agora,
-        agora
-      ).run();
-
-      const jornadaId = resultado.meta.last_row_id;
-
-      await db.prepare(`
-        INSERT INTO ponto_eventos
-          (jornada_id, passaporte, tipo, registrado_em)
-        VALUES (?, ?, 'inicio', ?)
-      `).bind(jornadaId, passaporte, agora).run();
-    } else {
-      if (!jornada) {
-        return json({ erro: "Nenhum ponto em andamento foi encontrado." }, 409);
-      }
-
-      if (acao === "pausa") {
-        const ultimoEvento = await db.prepare(`
-          SELECT tipo, registrado_em
-          FROM ponto_eventos
-          WHERE jornada_id = ?
-          ORDER BY id DESC
-          LIMIT 1
-        `).bind(jornada.id).first();
-
-        if (!ultimoEvento || !["inicio", "retorno"].includes(ultimoEvento.tipo)) {
-          return json({ erro: "O ponto não está em período de trabalho." }, 409);
-        }
-
-        const segundos = Math.max(
-          0,
-          Math.floor((Date.now() - new Date(ultimoEvento.registrado_em).getTime()) / 1000)
-        );
-
-        await db.prepare(`
-          UPDATE ponto_jornadas
-          SET segundos_trabalhados = segundos_trabalhados + ?,
-              atualizado_em = ?
-          WHERE id = ?
-        `).bind(segundos, agora, jornada.id).run();
-      }
-
-      if (acao === "retorno") {
-        const ultimoEvento = await db.prepare(`
-          SELECT tipo, registrado_em
-          FROM ponto_eventos
-          WHERE jornada_id = ?
-          ORDER BY id DESC
-          LIMIT 1
-        `).bind(jornada.id).first();
-
-        if (!ultimoEvento || ultimoEvento.tipo !== "pausa") {
-          return json({ erro: "O ponto não está pausado." }, 409);
-        }
-
-        const segundos = Math.max(
-          0,
-          Math.floor((Date.now() - new Date(ultimoEvento.registrado_em).getTime()) / 1000)
-        );
-
-        await db.prepare(`
-          UPDATE ponto_jornadas
-          SET segundos_pausados = segundos_pausados + ?,
-              atualizado_em = ?
-          WHERE id = ?
-        `).bind(segundos, agora, jornada.id).run();
-      }
-
-      if (acao === "encerramento") {
-        const ultimoEvento = await db.prepare(`
-          SELECT tipo, registrado_em
-          FROM ponto_eventos
-          WHERE jornada_id = ?
-          ORDER BY id DESC
-          LIMIT 1
-        `).bind(jornada.id).first();
-
-        if (!ultimoEvento || !["inicio", "retorno"].includes(ultimoEvento.tipo)) {
-          return json({ erro: "Retorne da pausa antes de encerrar o ponto." }, 409);
-        }
-
-        const segundos = Math.max(
-          0,
-          Math.floor((Date.now() - new Date(ultimoEvento.registrado_em).getTime()) / 1000)
-        );
-
-        const total = Number(jornada.segundos_trabalhados || 0) + segundos;
-
-        await db.prepare(`
-          UPDATE ponto_jornadas
-          SET segundos_trabalhados = ?,
-              encerramento_em = ?,
-              status = 'encerrado',
-              atualizado_em = ?
-          WHERE id = ?
-        `).bind(total, agora, agora, jornada.id).run();
-      }
-
-      await db.prepare(`
-        INSERT INTO ponto_eventos
-          (jornada_id, passaporte, tipo, registrado_em)
-        VALUES (?, ?, ?, ?)
-      `).bind(jornada.id, passaporte, acao, agora).run();
     }
 
-    await db.prepare(`
-      INSERT INTO ponto_controle (passaporte, bloqueado_ate, atualizado_em)
-      VALUES (?, ?, ?)
-      ON CONFLICT(passaporte) DO UPDATE SET
-        bloqueado_ate = excluded.bloqueado_ate,
-        atualizado_em = excluded.atualizado_em
-    `).bind(
-      passaporte,
-      new Date(Date.now() + 15000).toISOString(),
-      agora
-    ).run();
+    // 2) Situação de ponto de cada um
+    const ultimoPorJornada = new Map();
+    for (const e of ultimosEventos || []) ultimoPorJornada.set(e.jornada_id, e);
 
-    const atualizado = await estadoPonto(db, passaporte);
+    const fotoPorPassaporte = new Map();
+    for (const f of fotosDb || []) fotoPorPassaporte.set(String(f.passaporte), f.foto);
+
+    const situacao = new Map();
+    const sit = (p) => {
+      if (!situacao.has(p)) situacao.set(p, { aberta: null, presenteHoje: false, saida: null });
+      return situacao.get(p);
+    };
+
+    for (const j of jornadas) {
+      const p = String(j.passaporte ?? "").trim();
+      if (!p) continue;
+      const s = sit(p);
+      const inicioMs = Date.parse(j.inicio_em);
+
+      if (j.status === "em_andamento") {
+        if (Number.isFinite(inicioMs) && agora - inicioMs <= JORNADA_MAX_MS) {
+          if (!s.aberta || inicioMs > Date.parse(s.aberta.inicio_em)) s.aberta = j;
+          s.presenteHoje = true;
+        }
+      } else if (j.status === "encerrado") {
+        if (j.inicio_em >= diaIso || (j.encerramento_em && j.encerramento_em >= diaIso)) {
+          s.presenteHoje = true;
+        }
+        if (j.encerramento_em && j.encerramento_em >= diaIso) {
+          if (!s.saida || j.encerramento_em > s.saida) s.saida = j.encerramento_em;
+        }
+      }
+    }
+
+    const membros = [...pessoas.values()].map((pessoa) => {
+      const s = situacao.get(pessoa.passaporte);
+      let status = "offline";
+      let desde = null;
+      let pausaDesde = null;
+
+      if (s?.aberta) {
+        const ultimo = ultimoPorJornada.get(s.aberta.id);
+        desde = s.aberta.inicio_em;
+        if (ultimo?.tipo === "pausa") {
+          status = "pausa";
+          pausaDesde = ultimo.registrado_em;
+        } else {
+          status = "online";
+        }
+      }
+
+      return {
+        passaporte: pessoa.passaporte,
+        nome: String(pessoa.nome || "Integrante"),
+        cargo: String(pessoa.cargo || "Membro"),
+        foto: fotoPorPassaporte.get(pessoa.passaporte) || null,
+        status,
+        presenteHoje: Boolean(s?.presenteHoje),
+        desde,
+        pausaDesde,
+        saida: status === "offline" ? (s?.saida || null) : null
+      };
+    });
+
+    const atividade = (eventos || [])
+      .filter((e) => TEXTO_EVENTO[e.tipo])
+      .map((e) => ({
+        texto: `${e.nome_membro || "Um membro"} ${TEXTO_EVENTO[e.tipo]}`,
+        quando: e.registrado_em
+      }));
 
     return json({
-      sucesso: true,
-      mensagem: "Registro realizado.",
-      ...atualizado
+      ok: true,
+      agora: new Date(agora).toISOString(),
+      eu: {
+        passaporte: String(sessao.sub),
+        nome: sessao.nome,
+        cargo: sessao.cargo,
+        foto: fotoPorPassaporte.get(String(sessao.sub)) || null
+      },
+      resumo: { ticketsAbertos: 0, metasPendentes: 0 },
+      membros,
+      tickets: [],
+      metas: [],
+      atividade
     });
   } catch (error) {
-    console.error("Erro ao registrar ponto:", error);
-    return json({ erro: "Não foi possível registrar a ação." }, 500);
+    console.error("Erro no painel:", error);
+    return json({ erro: "Não foi possível carregar o painel." }, 500);
   }
-                       }
+      }

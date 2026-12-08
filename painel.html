@@ -38,7 +38,7 @@ body {
 }
 
 button { font: inherit; cursor: pointer; border: 0; }
-button:focus, button:focus-visible, a:focus, input[type="checkbox"]:focus { outline: none; }
+button:focus, button:focus-visible, a:focus, input[type="checkbox"]:focus, [role="button"]:focus { outline: none; }
 .app { min-height: 100vh; min-height: 100dvh; }
 
 /* CABEÇALHO */
@@ -378,9 +378,16 @@ button:focus, button:focus-visible, a:focus, input[type="checkbox"]:focus { outl
 .bottom-item .nav-icon{width:20px;height:20px;flex:0 0 20px}
 .bottom-item .nav-icon svg{width:20px;height:20px}
 
-
 /* ===== PAINEL FUNCIONAL: efetivo, resumo, atividade, janelas ===== */
-.topbar-right { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.topbar-right { position: relative; display: flex; align-items: center; justify-content: flex-end; flex: 1 1 auto; min-width: 0; margin-left: auto; }
+.profile { max-width: none; min-width: 0; cursor: pointer; user-select: none; border-radius: 12px; }
+.profile-caret { width: 15px; height: 15px; flex: 0 0 15px; fill: none; stroke: #6f819b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .18s ease; }
+.profile[aria-expanded="true"] .profile-caret { transform: rotate(180deg); }
+.perfil-menu { position: absolute; right: 0; top: calc(100% + 12px); z-index: 80; min-width: 180px; padding: 6px; border: 1px solid rgba(84,166,255,.22); border-radius: 12px; background: #0d192c; box-shadow: 0 16px 40px rgba(0,0,0,.45); }
+.perfil-menu[hidden] { display: none; }
+.perfil-menu button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 8px; color: #d3deee; background: transparent; font-size: 12px; font-weight: 650; text-align: left; }
+.perfil-menu button:hover { background: rgba(248,113,113,.12); color: #fca5a5; }
+.perfil-menu svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .icon-btn {
   width: 38px; height: 38px; flex: 0 0 38px; display: grid; place-items: center;
   border-radius: 10px; color: #9aa9bd; background: rgba(130,160,200,.08);
@@ -393,8 +400,7 @@ button:focus, button:focus-visible, a:focus, input[type="checkbox"]:focus { outl
 }
 .icon-btn.spin svg { animation: giro .8s linear infinite; }
 @keyframes giro { to { transform: rotate(360deg); } }
-
-.card[role="button"] { cursor: pointer; user-select: none; }
+  .card[role="button"] { cursor: pointer; user-select: none; }
 .card-hint { color: #5f7390; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
 .card-sub { margin-top: 3px; color: #5f7390; font-size: 10px; }
 
@@ -503,7 +509,8 @@ button:focus, button:focus-visible, a:focus, input[type="checkbox"]:focus { outl
 .item-sub { margin-top: 3px; color: var(--muted); font-size: 10.5px; }
 .item-bar { height: 6px; margin-top: 8px; overflow: hidden; border-radius: 99px; background: rgba(130,160,200,.12); }
 .item-bar i { display: block; height: 100%; background: linear-gradient(90deg, #1764d0, #54a6ff); }
-  /* Aba Equipe: só o efetivo, em tela cheia */
+
+/* Aba Equipe: só o efetivo, em tela cheia */
 .equipe-view { display: none; }
 body[data-view="equipe"] .equipe-view { display: block; }
 body[data-view="equipe"] .cards,
@@ -519,21 +526,19 @@ body[data-view="equipe"] .member-list { max-height: none; }
 .sheet-body .member-list { max-height: none; overflow: visible; }
 
 @media (max-width: 900px) {
-  .sheet { align-items: flex-end; padding: 0; }
-  .sheet-box { width: 100%; max-height: 88vh; max-height: 88dvh; border-radius: 18px 18px 0 0; border-bottom: 0; }
+  .sheet { padding: 14px; }
+  .sheet-box { max-height: 86vh; max-height: 86dvh; }
   .member-list { max-height: 480px; }
   .m-avatar { width: 40px; height: 40px; flex-basis: 40px; }
   .chips { width: 100%; }
   .chip { flex: 1; }
 }
 @media (max-width: 390px) {
-  .topbar-right { gap: 8px; }
   .icon-btn { width: 34px; height: 34px; flex-basis: 34px; }
   .live { padding: 0 8px; }
   .m-time { font-size: 9px; }
 }
 @media (prefers-reduced-motion: reduce) { .live i, .skel i, .icon-btn.spin svg { animation: none !important; } }
-
 </style>
 </head>
 
@@ -550,15 +555,18 @@ body[data-view="equipe"] .member-list { max-height: none; }
   </div>
 
   <div class="topbar-right">
-    <div class="profile">
+    <div class="profile" id="btnPerfil" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false">
       <div class="avatar" id="avatar">I</div>
       <div class="profile-info">
         <div class="profile-name" id="memberName">Carregando...</div>
         <div class="profile-meta">Matrícula: <span id="memberMatricula">—</span></div>
         <div class="profile-meta profile-role" id="memberCargo">—</div>
       </div>
+      <svg class="profile-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
     </div>
-    <button class="icon-btn" id="btnSair" type="button" aria-label="Sair" title="Sair"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>
+    <div class="perfil-menu" id="perfilMenu" hidden>
+      <button type="button" id="btnSair"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>Sair da conta</button>
+    </div>
   </div>
 </header>
 
@@ -582,8 +590,7 @@ body[data-view="equipe"] .member-list { max-height: none; }
       <div class="card-label">Membros ativos</div>
       <div class="card-sub" id="subMembros">&nbsp;</div>
     </article>
-
-    <article class="card" role="button" tabindex="0" data-card="presencas">
+        <article class="card" role="button" tabindex="0" data-card="presencas">
       <div class="card-top"><div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><span class="card-hint">VER</span></div>
       <div class="card-value" id="totalPresencas">--</div>
       <div class="card-label">Presenças hoje</div>
@@ -716,11 +723,11 @@ function limparSessao() {
   try { sessionStorage.removeItem("rh_italia_sessao"); } catch (e) {}
 }
 
-function pintarPerfil(membro) {
+function pintarPerfil(membro, semSessao) {
   if (!membro) {
-    $("memberName").textContent = "Sessão não encontrada";
+    $("memberName").textContent = semSessao ? "Sessão não encontrada" : "Carregando...";
     $("memberMatricula").textContent = "—";
-    $("memberCargo").textContent = "Acesse novamente pelo login";
+    $("memberCargo").textContent = semSessao ? "Acesse novamente pelo login" : "—";
     return;
   }
   const nome = String(membro.nome || "Membro");
@@ -748,8 +755,9 @@ function carregarMembro() {
   const membro = sessao && sessao.membro ? sessao.membro : null;
   if (membro) estado.eu = { passaporte: String(membro.passaporte || ""), nome: membro.nome, cargo: membro.cargo };
   pintarPerfil(membro);
-  }
-  /* ---------- utilidades ---------- */
+}
+
+/* ---------- utilidades ---------- */
 function fotoSegura(url) {
   if (typeof url !== "string") return "";
   if (/^https:\/\/[^\s"'<>]+$/i.test(url) && url.length < 600) return url;
@@ -876,8 +884,7 @@ function renderCards() {
   $("totalTickets").textContent = tem ? (Number.isFinite(t) ? t : estado.tickets.length) : "--";
   $("totalMetas").textContent = tem ? (Number.isFinite(mt) ? mt : estado.metas.length) : "--";
 }
-
-function renderResumo() {
+  function renderResumo() {
   const c = contagens();
   const tem = estado.carregou;
   const pct = tem && c.total ? Math.round((c.ativos / c.total) * 100) : 0;
@@ -1066,13 +1073,13 @@ async function carregar() {
     console.error("Painel:", e);
     estado.erro = true;
     statusConexao(false);
+    if (!estado.eu) pintarPerfil(null, true);
   } finally {
     carregando = false;
     btn.classList.remove("spin");
     renderTudo();
   }
 }
-
 /* ---------- janelas de detalhe ---------- */
 function abrirJanela(titulo, sub, corpo) {
   document.querySelector(".sheet-box").classList.toggle("wide", titulo === "Membros ativos");
@@ -1165,6 +1172,20 @@ document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") fecharJa
 
 /* ---------- busca, filtros, atualizar, sair ---------- */
 $("btnAtualizar").addEventListener("click", carregar);
+
+/* menu do perfil (Sair) */
+const menuPerfil = $("perfilMenu"), btnPerfil = $("btnPerfil");
+function alternarMenu(abrir) {
+  const v = abrir === undefined ? menuPerfil.hidden : abrir;
+  menuPerfil.hidden = !v;
+  btnPerfil.setAttribute("aria-expanded", String(v));
+}
+btnPerfil.addEventListener("click", (ev) => { ev.stopPropagation(); alternarMenu(); });
+btnPerfil.addEventListener("keydown", (ev) => {
+  if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); alternarMenu(); }
+});
+document.addEventListener("click", (ev) => { if (!menuPerfil.hidden && !menuPerfil.contains(ev.target)) alternarMenu(false); });
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") alternarMenu(false); });
 
 $("btnSair").addEventListener("click", async () => {
   try { await fetch("/api/logout", { method: "POST", credentials: "same-origin" }); } catch (e) {}

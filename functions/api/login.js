@@ -1,6 +1,11 @@
-
 const SESSION_COOKIE = "rh_italia_session";
 const SESSION_SECONDS = 60 * 60 * 12;
+
+// Proteção contra tentativas: 5 erros bloqueiam o passaporte por 10 minutos
+const MAX_TENTATIVAS = 5;
+const BLOQUEIO_MS = 10 * 60 * 1000;
+const JANELA_MS = 15 * 60 * 1000;   // erros antigos (sem novas tentativas) são esquecidos
+let tabelaPronta = false;
 
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
@@ -44,6 +49,80 @@ async function signSession(payload, secret) {
   return `${encoded}.${base64url(new Uint8Array(signature))}`;
 }
 
+async function prepararTabela(db) {
+  if (tabelaPronta) return;
+  await db.prepare(
+    `CREATE TABLE IF NOT EXISTS login_tentativas (
+       passaporte TEXT PRIMARY KEY,
+       falhas INTEGER NOT NULL DEFAULT 0,
+       ultima_falha INTEGER NOT NULL DEFAULT 0,
+       bloqueado_ate INTEGER NOT NULL DEFAULT 0
+     )`
+  ).run();
+  tabelaPronta = true;
+}
+
+async function segundosDeBloqueio(db, passaporte, agora) {
+  const linha = await db
+    .prepare("SELECT bloqueado_ate FROM login_tentativas WHERE passaporte = ?")
+    .bind(passaporte)
+    .first();
+
+  if (linha && linha.bloqueado_ate > agora) {
+    return Math.ceil((linha.bloqueado_ate - agora) / 1000);
+  }
+  return 0;
+}
+
+async function registrarFalha(db, passaporte, agora) {
+  await db.prepare(
+    `INSERT INTO login_tentativas (passaporte, falhas, ultima_falha, bloqueado_ate)
+     VALUES (?1, 1, ?2, 0)
+     ON CONFLICT(passaporte) DO UPDATE SET
+       falhas = CASE WHEN ?2 - ultima_falha > ?3 THEN 1 ELSE falhas + 1 END,
+       ultima_falha = ?2,
+       bloqueado_ate = 0`
+  ).bind(passaporte, agora, JANELA_MS).run();
+
+  const linha = await db
+    .prepare("SELECT falhas FROM login_tentativas WHERE passaporte = ?")
+    .bind(passaporte)
+    .first();
+
+  const falhas = linha ? linha.falhas : 1;
+
+  if (falhas >= MAX_TENTATIVAS) {
+    await db
+      .prepare("UPDATE login_tentativas SET falhas = 0, bloqueado_ate = ? WHERE passaporte = ?")
+      .bind(agora + BLOQUEIO_MS, passaporte)
+      .run();
+    return { bloqueado: true };
+  }
+
+  // limpeza de registros antigos
+  await db
+    .prepare("DELETE FROM login_tentativas WHERE ultima_falha < ? AND bloqueado_ate < ?")
+    .bind(agora - 24 * 60 * 60 * 1000, agora)
+    .run();
+
+  return { bloqueado: false, restantes: MAX_TENTATIVAS - falhas };
+}
+
+async function limparFalhas(db, passaporte) {
+  await db
+    .prepare("DELETE FROM login_tentativas WHERE passaporte = ?")
+    .bind(passaporte)
+    .run();
+}
+
+function respostaBloqueio(segundos) {
+  const minutos = Math.ceil(segundos / 60);
+  return json({
+    erro: `Acesso bloqueado por excesso de tentativas. Tente novamente em ${minutos} ${minutos === 1 ? "minuto" : "minutos"}.`,
+    bloqueadoSegundos: segundos
+  }, 429);
+}
+
 export async function onRequestPost({ request, env }) {
   const origin = request.headers.get("Origin");
 
@@ -73,6 +152,22 @@ export async function onRequestPost({ request, env }) {
 
     if (!/^\d{1,20}$/.test(passaporte) || !senha || senha.length > 256) {
       return json({ erro: "Passaporte ou senha inválidos." }, 400);
+    }
+
+    const db = env.DB;
+    const agora = Date.now();
+    let limitador = false;
+
+    if (db) {
+      try {
+        await prepararTabela(db);
+        limitador = true;
+        const segundos = await segundosDeBloqueio(db, passaporte, agora);
+        if (segundos > 0) return respostaBloqueio(segundos);
+      } catch (error) {
+        limitador = false;
+        console.error("Limitador de tentativas indisponível:", error?.message || error);
+      }
     }
 
     const endpoint =
@@ -107,9 +202,41 @@ export async function onRequestPost({ request, env }) {
     }
 
     if (!data || data.sucesso !== true || !data.membro) {
-      return json({
-        erro: data?.mensagem || "Passaporte ou senha incorretos."
-      }, 401);
+      const mensagemRpc = String(data?.mensagem || "").trim();
+
+      // Se o próprio banco já bloqueou, repassa o aviso dele
+      if (/bloquead|tentativas/i.test(mensagemRpc)) {
+        return json({ erro: mensagemRpc }, 429);
+      }
+
+      // Avisos que não são de senha errada (ex.: conta desativada) não contam como tentativa
+      const senhaErrada = !mensagemRpc || /senha|passaporte|incorret|inv[aá]lid|credencia/i.test(mensagemRpc);
+      if (!senhaErrada) {
+        return json({ erro: mensagemRpc }, 401);
+      }
+
+      let erro = "Passaporte ou senha incorretos.";
+      let extra = {};
+
+      if (limitador) {
+        try {
+          const falha = await registrarFalha(db, passaporte, agora);
+
+          if (falha.bloqueado) {
+            return json({
+              erro: "Acesso bloqueado por excesso de tentativas. Tente novamente em 10 minutos.",
+              bloqueadoSegundos: BLOQUEIO_MS / 1000
+            }, 429);
+          }
+
+          erro = `Passaporte ou senha incorretos. Você tem mais ${falha.restantes} ${falha.restantes === 1 ? "tentativa" : "tentativas"}.`;
+          extra = { restantes: falha.restantes };
+        } catch (error) {
+          console.error("Falha ao registrar tentativa:", error?.message || error);
+        }
+      }
+
+      return json({ erro, ...extra }, 401);
     }
 
     const membro = data.membro;
@@ -121,14 +248,22 @@ export async function onRequestPost({ request, env }) {
       return json({ erro: "Cadastro retornou dados inválidos." }, 401);
     }
 
-    const agora = Math.floor(Date.now() / 1000);
+    if (limitador) {
+      try {
+        await limparFalhas(db, passaporte);
+      } catch (error) {
+        console.error("Falha ao zerar tentativas:", error?.message || error);
+      }
+    }
+
+    const agoraSeg = Math.floor(Date.now() / 1000);
 
     const token = await signSession({
       sub: identidade,
       nome: String(membro.nome || "Integrante").slice(0, 100),
       cargo: String(membro.cargo || "Membro").slice(0, 80),
-      iat: agora,
-      exp: agora + SESSION_SECONDS
+      iat: agoraSeg,
+      exp: agoraSeg + SESSION_SECONDS
     }, env.RH_SESSION_SECRET);
 
     const cookie =
@@ -144,4 +279,5 @@ export async function onRequestPost({ request, env }) {
     console.error("Erro interno no login:", error);
     return json({ erro: "Falha interna ao realizar login." }, 500);
   }
-}
+  }
+        

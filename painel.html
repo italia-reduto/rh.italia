@@ -482,6 +482,10 @@ button:focus, button:focus-visible, a:focus, input[type="checkbox"]:focus, [role
 .bar-label b { color: var(--text); }
 .stat-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; border-top: 1px solid var(--border); color: #aebbd0; font-size: 12px; }
 .stat-row:first-of-type { margin-top: 12px; }
+.stat-row[role="button"] { margin: 0 -8px; padding-left: 8px; padding-right: 8px; border-radius: 9px; cursor: pointer; user-select: none; transition: background .15s ease; }
+.stat-row[role="button"]:hover { background: rgba(35,136,255,.07); }
+.stat-end { display: flex; align-items: center; gap: 8px; }
+.chev { width: 16px; height: 16px; fill: none; stroke: #6f819b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .stat-row b { color: var(--text); font-size: 13px; }
 .stat-row .d { display: inline-block; width: 8px; height: 8px; margin-right: 9px; border-radius: 50%; background: #4b5a70; }
 .stat-row .d.online { background: #22c55e; }
@@ -516,7 +520,7 @@ body[data-view="equipe"] .equipe-view { display: block; }
 body[data-view="equipe"] .cards,
 body[data-view="equipe"] .content-grid { display: none; }
 body[data-view="equipe"] .member-list { max-height: none; }
-@media (min-width: 901px) { .content-grid.duo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.content-grid.solo { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
 
 /* Divisor OFFLINE centralizado e lista dentro da janela */
 .group-title.off { justify-content: center; gap: 12px; border-top: 0; margin-top: 14px; padding-top: 10px; }
@@ -612,21 +616,16 @@ body[data-view="equipe"] .member-list { max-height: none; }
     </article>
   </section>
 
-  <section class="content-grid duo">
+  <section class="content-grid solo">
     <div class="panel">
       <div class="panel-title">Resumo</div>
-      <div class="panel-subtitle">Situação do efetivo agora</div>
+      <div class="panel-subtitle">Toque em uma linha para ver os membros</div>
       <div class="bar"><i id="barraServico"></i></div>
       <div class="bar-label"><span>Em serviço</span><span><b id="barraTexto">—</b></span></div>
-      <div class="stat-row"><span><i class="d online"></i>Online</span><b id="stOnline">—</b></div>
-      <div class="stat-row"><span><i class="d pausa"></i>Em pausa</span><b id="stPausa">—</b></div>
-      <div class="stat-row"><span><i class="d"></i>Offline</span><b id="stOffline">—</b></div>
-      <div class="stat-row"><span><i class="d blue"></i>Total de membros</span><b id="stTotal">—</b></div>
-    </div>
-    <div class="panel">
-      <div class="panel-title">Atividade recente</div>
-      <div class="panel-subtitle">Últimas movimentações registradas</div>
-      <div id="listaAtividade"></div>
+      <div class="stat-row" role="button" tabindex="0" data-resumo="online"><span><i class="d online"></i>Online</span><span class="stat-end"><b id="stOnline">—</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></div>
+      <div class="stat-row" role="button" tabindex="0" data-resumo="pausa"><span><i class="d pausa"></i>Em pausa</span><span class="stat-end"><b id="stPausa">—</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></div>
+      <div class="stat-row" role="button" tabindex="0" data-resumo="offline"><span><i class="d"></i>Offline</span><span class="stat-end"><b id="stOffline">—</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></div>
+      <div class="stat-row" role="button" tabindex="0" data-resumo="todos"><span><i class="d blue"></i>Total de membros</span><span class="stat-end"><b id="stTotal">—</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></div>
     </div>
   </section>
 
@@ -878,13 +877,13 @@ function renderCards() {
   $("subMembros").textContent = tem ? `de ${c.total} membros` : "\u00a0";
   $("totalPresencas").textContent = tem ? c.presentes : "--";
   $("subPresencas").textContent = tem && c.total ? `${Math.round((c.presentes / c.total) * 100)}% do efetivo` : "\u00a0";
-
-  const t = estado.resumo.ticketsAbertos;
+    const t = estado.resumo.ticketsAbertos;
   const mt = estado.resumo.metasPendentes;
   $("totalTickets").textContent = tem ? (Number.isFinite(t) ? t : estado.tickets.length) : "--";
   $("totalMetas").textContent = tem ? (Number.isFinite(mt) ? mt : estado.metas.length) : "--";
 }
-  function renderResumo() {
+
+function renderResumo() {
   const c = contagens();
   const tem = estado.carregou;
   const pct = tem && c.total ? Math.round((c.ativos / c.total) * 100) : 0;
@@ -894,26 +893,6 @@ function renderCards() {
   $("stPausa").textContent = tem ? c.pausa : "—";
   $("stOffline").textContent = tem ? c.offline : "—";
   $("stTotal").textContent = tem ? c.total : "—";
-}
-
-function renderAtividade() {
-  const box = $("listaAtividade");
-  if (!estado.carregou || !estado.atividade.length) {
-    box.replaceChildren(vazio(estado.carregou ? "Nenhuma atividade registrada." : "Carregando..."));
-    return;
-  }
-  const feed = el("div", "feed");
-  estado.atividade.slice(0, 12).forEach((a) => {
-    const item = el("div", "feed-item");
-    item.appendChild(el("span", "feed-dot"));
-    const corpo = el("div");
-    corpo.appendChild(el("div", "feed-text", a.texto));
-    const quando = tempoRel(a.quando);
-    if (quando) corpo.appendChild(el("div", "feed-when", quando));
-    item.appendChild(corpo);
-    feed.appendChild(item);
-  });
-  box.replaceChildren(feed);
 }
 
 const redesenhos = new Set();
@@ -939,20 +918,23 @@ function montarLista(lista, st) {
   const filtrados = estado.membros.filter((m) =>
     !q || m.nome.toLowerCase().includes(q) || m.cargo.toLowerCase().includes(q) || m.passaporte.includes(q)
   );
-  const on = filtrados.filter((m) => m.status !== "offline").sort(ordenar);
+  const f = st.filtro;
+  const on = filtrados.filter((m) =>
+    f === "online" ? m.status === "online" : f === "pausa" ? m.status === "pausa" : m.status !== "offline"
+  ).sort(ordenar);
   const off = filtrados.filter((m) => m.status === "offline").sort(ordenar);
   const frag = document.createDocumentFragment();
 
-  if (st.filtro !== "offline") {
+  if (f !== "offline") {
     const t = el("div", "group-title on");
-    t.appendChild(document.createTextNode("ONLINE"));
+    t.appendChild(document.createTextNode(f === "pausa" ? "EM PAUSA" : "ONLINE"));
     t.appendChild(el("span", "count", String(on.length)));
     frag.appendChild(t);
     if (on.length) on.forEach((m) => frag.appendChild(linhaMembro(m)));
-    else frag.appendChild(vazio(q ? "Ninguém online com essa busca." : "Ninguém bateu ponto ainda."));
+    else frag.appendChild(vazio(q ? "Ninguém encontrado com essa busca." : f === "pausa" ? "Ninguém em pausa agora." : "Ninguém bateu ponto ainda."));
   }
 
-  if (st.filtro !== "online") {
+  if (f === "todos" || f === "offline") {
     const t = el("div", "group-title off");
     t.appendChild(document.createTextNode("OFFLINE"));
     t.appendChild(el("span", "count", String(off.length)));
@@ -977,7 +959,7 @@ function criarEfetivo(destino, st, aoDesenhar) {
   barra.appendChild(busca);
 
   const chips = el("div", "chips");
-  const botoes = [["todos", "Todos"], ["online", "Online"], ["offline", "Offline"]].map(([valor, rotulo]) => {
+  const botoes = [["todos", "Todos"], ["online", "Online"], ["pausa", "Pausa"], ["offline", "Offline"]].map(([valor, rotulo]) => {
     const b = el("button", "chip" + (st.filtro === valor ? " active" : ""), rotulo);
     b.type = "button";
     chips.appendChild(b);
@@ -988,7 +970,7 @@ function criarEfetivo(destino, st, aoDesenhar) {
   const lista = el("div", "member-list");
   destino.replaceChildren(barra, lista);
 
-  const desenhar = () => { montarLista(lista, st); if (aoDesenhar) aoDesenhar(); };
+  const desenhar = () => { montarLista(lista, st); if (aoDesenhar) aoDesenhar(st); };
 
   campo.addEventListener("input", () => { st.busca = campo.value; desenhar(); });
   botoes.forEach(([valor, b]) => b.addEventListener("click", () => {
@@ -1001,7 +983,7 @@ function criarEfetivo(destino, st, aoDesenhar) {
 }
 
 function renderTudo() {
-  renderCards(); renderResumo(); renderAtividade(); renderEfetivo();
+  renderCards(); renderResumo(); renderEfetivo();
   const c = contagens();
   $("efetivoSub").textContent = estado.carregou
     ? `${c.ativos} online · ${c.offline} offline`
@@ -1057,9 +1039,6 @@ async function carregar() {
     estado.resumo = d.resumo || {};
     estado.tickets = Array.isArray(d.tickets) ? d.tickets : [];
     estado.metas = Array.isArray(d.metas) ? d.metas : [];
-    estado.atividade = (Array.isArray(d.atividade) ? d.atividade : []).map((a) => ({
-      texto: textoSeguro(a && a.texto, 200), quando: a && a.quando
-    }));
 
     if (d.eu && d.eu.passaporte) {
       estado.eu = { passaporte: String(d.eu.passaporte), nome: d.eu.nome, cargo: d.eu.cargo };
@@ -1081,8 +1060,8 @@ async function carregar() {
   }
 }
 /* ---------- janelas de detalhe ---------- */
-function abrirJanela(titulo, sub, corpo) {
-  document.querySelector(".sheet-box").classList.toggle("wide", titulo === "Membros ativos");
+function abrirJanela(titulo, sub, corpo, largo) {
+  document.querySelector(".sheet-box").classList.toggle("wide", !!largo);
   $("sheetTitulo").textContent = titulo;
   $("sheetSub").textContent = sub;
   $("sheetCorpo").replaceChildren(corpo);
@@ -1098,19 +1077,30 @@ function fecharJanela() {
   document.body.style.overflow = "";
 }
 
+const TITULOS_EFETIVO = { online: "Online agora", pausa: "Em pausa", offline: "Offline", todos: "Todos os membros" };
+
+function subtituloEfetivo(st) {
+  if (!estado.carregou) return "";
+  const c = contagens();
+  if (st.filtro === "online") return `${c.online} online`;
+  if (st.filtro === "pausa") return `${c.pausa} em pausa`;
+  if (st.filtro === "offline") return `${c.offline} offline`;
+  return `${c.ativos} online · ${c.offline} offline`;
+}
+
+function abrirEfetivo(filtro, titulo) {
+  const corpo = el("div");
+  const desenhar = criarEfetivo(corpo, { filtro, busca: "" }, (st) => {
+    $("sheetSub").textContent = subtituloEfetivo(st);
+  });
+  abrirJanela(titulo, "", corpo, true);
+  estado.sheetRefresh = desenhar;
+  redesenhos.add(desenhar);
+  desenhar();
+}
+
 function abrirCard(tipo) {
-  if (tipo === "ativos") {
-    const corpo = el("div");
-    const desenhar = criarEfetivo(corpo, { filtro: "todos", busca: "" }, () => {
-      const c = contagens();
-      $("sheetSub").textContent = estado.carregou ? `${c.ativos} online · ${c.offline} offline` : "";
-    });
-    abrirJanela("Membros ativos", "", corpo);
-    estado.sheetRefresh = desenhar;
-    redesenhos.add(desenhar);
-    desenhar();
-    return;
-  }
+  if (tipo === "ativos") { abrirEfetivo("todos", "Membros ativos"); return; }
 
   if (!estado.carregou) { carregar(); return; }
 
@@ -1166,6 +1156,14 @@ document.querySelectorAll("[data-card]").forEach((card) => {
   });
 });
 
+document.querySelectorAll("[data-resumo]").forEach((linha) => {
+  const abrir = () => abrirEfetivo(linha.dataset.resumo, TITULOS_EFETIVO[linha.dataset.resumo]);
+  linha.addEventListener("click", abrir);
+  linha.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); abrir(); }
+  });
+});
+
 $("sheetFechar").addEventListener("click", fecharJanela);
 $("sheet").addEventListener("click", (ev) => { if (ev.target === $("sheet")) fecharJanela(); });
 document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") fecharJanela(); });
@@ -1200,7 +1198,7 @@ renderTudo();
 carregar();
 
 setInterval(() => { if (!document.hidden) carregar(); }, 30000);
-setInterval(() => { if (!document.hidden && estado.carregou) { renderEfetivo(); renderAtividade(); } }, 30000);
+setInterval(() => { if (!document.hidden && estado.carregou) { renderEfetivo(); } }, 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) carregar(); });
 window.addEventListener("pageshow", (ev) => { if (ev.persisted) carregar(); });
 </script>

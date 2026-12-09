@@ -267,6 +267,7 @@ footer{border-top:1px solid var(--border);padding:20px 0}
               </svg>
             </button>
           </div>
+          <p id="loginMessage" class="login-message" role="status"></p>
           <div class="login-options">
             <label class="remember-label"><input type="checkbox" id="remember" checked> Manter conectado</label>
             <a href="#" id="forgotPassword">Esqueceu sua senha?</a>
@@ -277,7 +278,6 @@ footer{border-top:1px solid var(--border);padding:20px 0}
               <span>Li e concordo com os <a href="#" id="abrirTermos" data-termos>Termos de Serviço</a></span>
             </label>
           </div>
-          <p id="loginMessage" class="login-message" role="status"></p>
           <button type="submit" class="login-button" id="loginButton">ENTRAR NO SISTEMA</button>
         </form>
         <div class="login-security"><span class="status-dot"></span> Conexão protegida</div>
@@ -360,6 +360,35 @@ function hideMessage() {
     message.classList.remove("visible");
 }
 
+let bloqueioTimer = null;
+
+function iniciarBloqueio(segundos) {
+    clearInterval(bloqueioTimer);
+    const fim = Date.now() + segundos * 1000;
+
+    const atualizar = () => {
+        const resta = Math.ceil((fim - Date.now()) / 1000);
+
+        if (resta <= 0) {
+            clearInterval(bloqueioTimer);
+            bloqueioTimer = null;
+            hideMessage();
+            loginButton.disabled = false;
+            loginButton.textContent = "ENTRAR NO SISTEMA";
+            return;
+        }
+
+        const min = Math.floor(resta / 60);
+        const seg = String(resta % 60).padStart(2, "0");
+        showMessage(`Acesso bloqueado por excesso de tentativas. Tente novamente em ${min}:${seg}.`);
+        loginButton.disabled = true;
+        loginButton.textContent = "ACESSO BLOQUEADO";
+    };
+
+    atualizar();
+    bloqueioTimer = setInterval(atualizar, 1000);
+}
+
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
     hideMessage();
@@ -398,7 +427,11 @@ form.addEventListener("submit", async (event) => {
         const data = await response.json();
 
         if (!response.ok || data.sucesso !== true) {
-            showMessage(data.erro || "Passaporte ou senha incorretos.");
+            if (data.bloqueadoSegundos) {
+                iniciarBloqueio(data.bloqueadoSegundos);
+            } else {
+                showMessage(data.erro || "Passaporte ou senha incorretos.");
+            }
             return;
         }
 
@@ -413,14 +446,29 @@ form.addEventListener("submit", async (event) => {
         console.error("Erro no login:", error);
         showMessage("Não foi possível conectar ao servidor.");
     } finally {
-        loginButton.disabled = false;
-        loginButton.textContent = "ENTRAR NO SISTEMA";
+        if (!bloqueioTimer) {
+            loginButton.disabled = false;
+            loginButton.textContent = "ENTRAR NO SISTEMA";
+        }
     }
 });
+
 
 // TERMOS DE SERVIÇO
 const aceiteInput = document.getElementById("aceiteTermos");
 const modalTermos = document.getElementById("modalTermos");
+const CHAVE_TERMOS = "rh_italia_termos_aceitos";
+
+try {
+    if (localStorage.getItem(CHAVE_TERMOS) === "1") aceiteInput.checked = true;
+} catch (error) {}
+
+aceiteInput.addEventListener("change", () => {
+    try {
+        if (aceiteInput.checked) localStorage.setItem(CHAVE_TERMOS, "1");
+        else localStorage.removeItem(CHAVE_TERMOS);
+    } catch (error) {}
+});
 
 function abrirTermos() {
     modalTermos.classList.add("open");
@@ -441,6 +489,7 @@ document.getElementById("fecharTermos").addEventListener("click", fecharTermos);
 document.getElementById("fecharTermosX").addEventListener("click", fecharTermos);
 document.getElementById("concordarTermos").addEventListener("click", () => {
     aceiteInput.checked = true;
+    aceiteInput.dispatchEvent(new Event("change"));
     hideMessage();
     fecharTermos();
 });
